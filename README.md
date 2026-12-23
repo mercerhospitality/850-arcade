@@ -1,5 +1,7 @@
 # 850 Arcade
 
+**Play:** https://mercerhospitality.github.io/850-arcade/
+
 Free games set around Panama City and St. Andrews, Florida. Sister site to the [Slice House Arcade](https://arcade.slice.house), for the games that aren't about pizza. No prizes, points or sign-up.
 
 ## Layout
@@ -25,3 +27,7 @@ Free games set around Panama City and St. Andrews, Florida. Sister site to the [
 ## Hall of Fame
 
 When a player comes back to the home page with a new best score, the page asks for their name and hangs it up. Scores live on the device. A Hall of Fame shared by all players needs a database and isn't built yet.
+
+## Off the home page for now
+
+850 Delivery Dash and Slice House Delivery Rush are marked `hidden` while they get more work. They still open by direct link. To bring one back, delete `"hidden": true` from its `game.json` and run `python3 build.py`.

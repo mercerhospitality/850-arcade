@@ -66,3 +66,5 @@ footer{background:var(--deep);color:#d9efe9;padding:26px max(5vw,16px) calc(26px
 @keyframes rot{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes bob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
 @media(max-width:700px){.hero{grid-template-columns:1fr;gap:10px;padding-top:66px}.hero .rays{left:50%;top:78%}#emb{max-width:215px}.hero .dots{background:radial-gradient(circle at 50% 78%,rgba(255,201,110,.38),rgba(4,40,50,0) 45%,rgba(4,40,50,.5) 100%),radial-gradient(rgba(4,40,50,.26) 1.2px,transparent 1.6px) 0 0/7px 7px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.sis{padding-top:10px!important}.sis a{color:#ffd76a;display:inline-block;padding:8px 2px}

@@ -7,5 +7,6 @@
  "scoreLabel": "Best shift",
  "money": true,
  "vibe": "all",
- "music": true
+ "music": true,
+ "hidden": true
 }
