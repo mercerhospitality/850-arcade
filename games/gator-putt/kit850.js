@@ -10,19 +10,22 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 
 /* ---- screen: the game draws at low resolution, then text and meters go on top at full resolution ---- */
-const SCR={VW:240,VH:260,W:390,H:430,s:1.6,low:mk(8,8),onsize:null};
+/* W, H and s are in layout units: one unit is a CSS pixel on a phone and u pixels on a tablet or desktop, so text and meters grow with the screen. k is CSS pixels per game pixel, for reading touches */
+const SCR={VW:240,VH:260,W:390,H:430,s:1.6,k:1.6,u:1,cap:2,low:mk(8,8),onsize:null};
 /* the low-resolution picture is its own element and the browser enlarges it, which costs almost nothing; #c on top holds only text and meters */
 SCR.low.id='lo';$('stage').prepend(SCR.low);
-function sizeScreen(minW,minH,maxH){const c=$('c'),lo=SCR.low,r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width||!r.height)return;
+function sizeScreen(minW,minH,maxH){const c=$('c'),lo=SCR.low,r=$('stage').getBoundingClientRect(),d=Math.min(SCR.cap,devicePixelRatio||1),m=Math.min(innerWidth,innerHeight),u=m<600?1:clamp(m/540,1.2,1.65);if(!r.width||!r.height)return;
   let s=Math.max(Math.min(r.width/minW,r.height/minH),r.height/maxH);const VW=Math.ceil(r.width/s),VH=Math.ceil(r.height/s),cw=Math.round(r.width*d),ch=Math.round(r.height*d);
-  SCR.W=r.width;SCR.H=r.height;SCR.s=s;SCR.VW=VW;SCR.VH=VH;if(SCR.d!==d){SCR.d=d;dropText()}
+  SCR.W=r.width/u;SCR.H=r.height/u;SCR.s=s/u;SCR.k=s;SCR.u=u;SCR.VW=VW;SCR.VH=VH;if(SCR.d!==d*u){SCR.d=d*u;dropText()}
   if(!SCR.g||lo.width!==VW||lo.height!==VH){lo.width=VW;lo.height=VH;SCR.g=lo.getContext('2d',{alpha:false});SCR.g.imageSmoothingEnabled=false}
   lo.style.width=VW*s+'px';lo.style.height=VH*s+'px';if(!SCR.x||c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;SCR.x=c.getContext('2d')}SCR.onsize&&SCR.onsize()}
 /* ready the text layer for a new frame */
 function blit(){const x=SCR.x;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,SCR.x.canvas.width,SCR.x.canvas.height);x.setTransform(SCR.d,0,0,SCR.d,0,0);return x}
 /* time since the last frame, with the timer's jitter ironed out so motion stays even */
-const CLOCK={last:0,avg:1/60};
-function frameTime(now){let dt=(now-CLOCK.last)/1000;CLOCK.last=now;if(!(dt>0&&dt<.25))return 1/60;const A=CLOCK.avg;if(Math.abs(dt-A)<A*.3){CLOCK.avg=A+(dt-A)*.06;dt=CLOCK.avg;for(const hz of[60,120,90])if(Math.abs(dt*hz-1)<.03)dt=1/hz}else CLOCK.avg=A+(dt-A)*.12;return Math.min(.05,dt)}
+const CLOCK={last:0,avg:1/60,slow:0};
+function frameTime(now){let dt=(now-CLOCK.last)/1000;CLOCK.last=now;if(!(dt>0&&dt<.25))return 1/60;
+  /* an older device that keeps falling behind gets a lighter text layer */if(dt>.026)CLOCK.slow+=dt;else CLOCK.slow=Math.max(0,CLOCK.slow-dt*.5);if(CLOCK.slow>2.5){CLOCK.slow=0;const c=Math.min(SCR.cap,devicePixelRatio||1);if(c>1){SCR.cap=Math.max(1,c-.5);window.onStage&&window.onStage()}}
+  const A=CLOCK.avg;if(Math.abs(dt-A)<A*.3){CLOCK.avg=A+(dt-A)*.06;dt=CLOCK.avg;for(const hz of[60,120,90])if(Math.abs(dt*hz-1)<.03)dt=1/hz}else CLOCK.avg=A+(dt-A)*.12;return Math.min(.05,dt)}
 /* drawing sprites ahead of time, a few milliseconds per frame, so nothing is drawn for the first time mid-fight */
 const WARM=[];let warmId=0;
 function warmUp(jobs,fresh){if(fresh)WARM.length=0;WARM.push(...jobs);if(!warmId)warmId=setTimeout(warmTick,30)}
@@ -79,11 +82,11 @@ const IN={x:0,y:0,hold:{},hit:{}};{const K={},MAP={KeyJ:'p',KeyZ:'p',KeyK:'k',Ke
   addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,a')&&(e.code==='Space'||e.code==='Enter'))return;if(MAP[e.code]){press(MAP[e.code]);e.preventDefault()}if(/^Arrow|^Key[WASD]$/.test(e.code)){K[e.code]=1;ax();e.preventDefault()}});
   addEventListener('keyup',e=>{if(MAP[e.code])rel(MAP[e.code]);if(K[e.code]){K[e.code]=0;ax()}});addEventListener('blur',()=>{for(const k in K)K[k]=0;IN.x=IN.y=0;IN.hold={}});
   const joy=$('joy');if(joy){let id=null,ox=0,oy=0;const nub=joy.querySelector('b'),base=joy.querySelector('i');
-    const set=(dx,dy)=>{const l=Math.hypot(dx,dy),m=Math.min(l,46),a=Math.atan2(dy,dx);nub.style.transform=`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px)`;if(l<9){IN.x=IN.y=0}else{IN.x=Math.cos(a)*Math.min(1,l/34);IN.y=Math.sin(a)*Math.min(1,l/34)}};
-    joy.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;try{joy.setPointerCapture(id)}catch(_){}const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.hypot(e.clientX-cx,e.clientY-cy)<75){ox=cx;oy=cy}else{ox=e.clientX;oy=e.clientY}set(e.clientX-ox,e.clientY-oy);audio();e.preventDefault()});
-    joy.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-ox,dy=e.clientY-oy;const l=Math.hypot(dx,dy);if(l>62){ox+=dx*(1-62/l);oy+=dy*(1-62/l)}set(e.clientX-ox,e.clientY-oy)});
+    const set=(dx,dy)=>{const q=base.offsetWidth/122||1,l=Math.hypot(dx,dy)/q,m=Math.min(l,46)*q,a=Math.atan2(dy,dx);nub.style.transform=`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px)`;if(l<9){IN.x=IN.y=0}else{IN.x=Math.cos(a)*Math.min(1,l/34);IN.y=Math.sin(a)*Math.min(1,l/34)}};
+    joy.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;try{joy.setPointerCapture(id)}catch(_){}const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.hypot(e.clientX-cx,e.clientY-cy)<r.width*.62){ox=cx;oy=cy}else{ox=e.clientX;oy=e.clientY}set(e.clientX-ox,e.clientY-oy);audio();e.preventDefault()});
+    joy.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-ox,dy=e.clientY-oy;const l=Math.hypot(dx,dy),q=base.offsetWidth/2;if(l>q){ox+=dx*(1-q/l);oy+=dy*(1-q/l)}set(e.clientX-ox,e.clientY-oy)});
     const up=e=>{if(e.pointerId!==id)return;id=null;nub.style.transform='';IN.x=IN.y=0};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up)}
-  const keys=$('keys');if(keys){/* one listener for the whole cluster, so a thumb can slide between buttons */const held={};const at=e=>{let b=null,bd=62;keys.querySelectorAll('button').forEach(q=>{const r=q.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(d<bd){bd=d;b=q}});return b};
+  const keys=$('keys');if(keys){/* one listener for the whole cluster, so a thumb can slide between buttons */const held={};const at=e=>{let b=null,bd=.78;keys.querySelectorAll('button').forEach(q=>{const r=q.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width;if(d<bd){bd=d;b=q}});return b};
     const mv=(e,down)=>{const b=at(e),o=held[e.pointerId];if(b===o)return;if(o){o.classList.remove('on');rel(o.dataset.b)}held[e.pointerId]=b;if(b){b.classList.add('on');press(b.dataset.b)}};
     keys.addEventListener('pointerdown',e=>{try{keys.setPointerCapture(e.pointerId)}catch(_){}mv(e);audio();e.preventDefault()});keys.addEventListener('pointermove',e=>{if(e.pointerId in held)mv(e)});const up=e=>{const o=held[e.pointerId];if(o){o.classList.remove('on');rel(o.dataset.b)}delete held[e.pointerId]};keys.addEventListener('pointerup',up);keys.addEventListener('pointercancel',up)}}
 function took(b){if(IN.hit[b]>0){IN.hit[b]=0;return true}return false}
@@ -95,7 +98,18 @@ function tickInput(dt){for(const k in IN.hit)IN.hit[k]-=dt}
 ['gesturestart','contextmenu','dblclick'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#ov'))e.preventDefault()},{passive:false});
 function panel(html){const o=$('ov');o.innerHTML='<div>'+html+'</div>';o.hidden=false;o.scrollTop=0;document.body.classList.add('menu');return o}
-function closePanel(){$('ov').hidden=true;document.body.classList.remove('menu')}
+function closePanel(){$('ov').hidden=true;document.body.classList.remove('menu','cold')}
+document.body.classList.add('cold');/* nothing played yet: the cover picture sits behind the first menu */
+/* iPads and phones select text, zoom or show a magnifier on a long press unless the touch itself is refused */
+for(const n of['c','pad']){const e=$(n);e&&e.addEventListener('touchstart',v=>v.cancelable&&v.preventDefault(),{passive:false})}
+for(const n of['selectstart','dragstart'])document.addEventListener(n,e=>e.preventDefault());
+/* a tablet with a trackpad hides the thumb controls until someone touches the glass */
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touched')},true);
+/* switching apps mid-game pauses it */
+const PAUSE={on:false};{const p=document.createElement('button');p.id='pz';p.hidden=true;p.innerHTML='<b>Paused</b>Tap to keep going';$('stage').append(p);const go=()=>{if(!PAUSE.on)return;PAUSE.on=false;p.hidden=true;audio()};p.onclick=go;
+  PAUSE.set=()=>{if(PAUSE.on||!$('ov').hidden)return;PAUSE.on=true;p.hidden=false;IN.x=IN.y=0;IN.hold={};IN.hit={}};
+  addEventListener('keydown',e=>{if(PAUSE.on&&!e.repeat&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();e.stopImmediatePropagation();go()}},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)PAUSE.set()})}
 new ResizeObserver(()=>window.onStage&&window.onStage()).observe($('stage'));
 
 /* ---- particles and floating words ---- */
@@ -111,6 +125,7 @@ function rawWord(x,s,px,py,size,col,al,w){x.font=`400 ${size}px Bungee,Rubik,san
 function word(x,s,px,py,size,col,al,w){s=String(s);col=col||'#fff';al=al||'center';w=w||Math.max(3,size*.2);if(x!==SCR.x)return rawWord(x,s,px,py,size,col,al,w);const k=s+'|'+size+'|'+col+'|'+w;let e=TXT.get(k);
   if(!e){if(TXT.size>140){const[q,o]=TXT.entries().next().value;if(o.c)o.c.width=0;TXT.delete(q)}TXT.set(k,{});return rawWord(x,s,px,py,size,col,al,w)}
   if(!e.c){x.font=`400 ${size}px Bungee,Rubik,sans-serif`;const m=x.measureText(s).width,d=SCR.d,p=Math.ceil(w)+2;e.m=m;e.p=p;e.h=Math.ceil(size*1.5)+p*2;e.w=Math.ceil(m)+p*2;e.c=mk(Math.ceil(e.w*d),Math.ceil(e.h*d));const g=e.c.getContext('2d');g.scale(d,d);rawWord(g,s,p,e.h/2,size,col,'left',w)}else{TXT.delete(k);TXT.set(k,e)}
+  x.textAlign=al;x.textBaseline='middle';/* callers write plain text right after */
   const d=SCR.d,X=px-e.p-(al==='center'?e.m/2:al==='right'?e.m:0);x.drawImage(e.c,Math.round(X*d)/d,Math.round((py-e.h/2)*d)/d,e.c.width/d,e.c.height/d)}
 /* 1,234 without the slow built-in formatter */
 const commas=n=>{const s=String(Math.round(n));return s.length<4?s:s.replace(/\B(?=(\d{3})+$)/g,',')};

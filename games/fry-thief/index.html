@@ -8,6 +8,8 @@
 #pad.drive #bk{flex:.55;background:#ff8f80}#pad.drive button.on{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.45)}#pad.drive button.wait{filter:saturate(.3) brightness(.7)}
 .pick canvas{width:min(100%,96px)}
 @media(orientation:landscape) and (max-height:560px) and (pointer:coarse){body:not(.menu){grid-template-columns:120px minmax(0,1fr) 140px}body:not(.menu) #pad.drive{display:contents}#pad.drive button{margin:auto 12px 18px;height:104px;font-size:17px}#pad.drive #bk{grid-area:2/1}#pad.drive #bh{grid-area:2/3}}
+@media(min-width:600px) and (min-height:561px) and (any-pointer:coarse){#pad.drive{height:calc(136px + env(safe-area-inset-bottom));justify-content:space-between;padding:16px max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}#pad.drive button,#pad.drive #bk{flex:0 0 min(38%,320px);font-size:24px;border-radius:22px}}
+@media(orientation:landscape) and (min-width:600px) and (min-height:561px) and (pointer:coarse){body.duo:not(.menu){grid-template-columns:calc(148px + env(safe-area-inset-left)) minmax(0,1fr) calc(148px + env(safe-area-inset-right))}body:not(.menu) #pad.drive{display:contents}#pad.drive button,#pad.drive #bk{width:120px;height:120px;border-radius:50%;font-size:18px;justify-self:center;align-self:end;margin:0 0 calc(110px + env(safe-area-inset-bottom))}#pad.drive #bk{grid-area:2/1}#pad.drive #bh{grid-area:2/3}}
 @media(orientation:landscape) and (max-height:560px) and (pointer:coarse){body.nopad:not(.menu){display:flex}}
 .shop{display:grid;gap:8px;margin:0 0 12px;text-align:left}
 @media(min-width:620px){.shop{grid-template-columns:1fr 1fr}}
@@ -23,7 +25,7 @@
 </style></head><body>
 <header class="top"><a href="../../index.html">‹ Arcade</a><h1>Fry Thief</h1><button id="snd">Sound</button></header>
 <div id="stage"><canvas id="c" aria-label="Fry Thief"></canvas><div id="ov" hidden></div></div>
-<div id="pad" class="drive"><button data-b="p" id="bk">Splat</button><button data-b="k" id="bh">Dive</button></div>
+<script>document.body.classList.add("duo")</script><div id="pad" class="drive"><button data-b="p" id="bk">Splat</button><button data-b="k" id="bh">Dive</button></div>
 <script src="kit850.js"></script><script src="fighters.js"></script><script src="cast-florida.js"></script><script src="scenery.js"></script><script src="mini.js"></script><script src="gull.js"></script>
 <script src="../../music.js"></script>
 <script src="../../pad.js"></script><script src="../../gamepad.js"></script>

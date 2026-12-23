@@ -16,7 +16,7 @@ const paper=(head,sub)=>`<div class="paper"><small><span>The 850 Gazette</span><
 const Pads=()=>document.querySelectorAll('#pad.drive button');
 function mini(G){
   window.onStage=()=>{sizeScreen(...G.view());G.size&&G.size();window.T850&&draw()};
-  const c=$('c');let id=null;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/SCR.s,(e.clientY-r.top)/SCR.s]};
+  const c=$('c');let id=null;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/SCR.k,(e.clientY-r.top)/SCR.k]};
   c.addEventListener('pointerdown',e=>{if(id!==null||UI.st!=='play')return;id=e.pointerId;try{c.setPointerCapture(id)}catch(_){}audio();G.down&&G.down(...at(e));e.preventDefault()});
   c.addEventListener('pointermove',e=>{if(e.pointerId===id)G.move&&G.move(...at(e));else if(id===null&&UI.st==='play'&&G.hover)G.hover(...at(e))});
   const up=e=>{if(e.pointerId!==id)return;id=null;G.up&&G.up(...at(e))};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
@@ -25,7 +25,7 @@ function mini(G){
   const step=()=>{UI.t+=D;UI.shake=Math.max(0,UI.shake-D*2.4);if(UI.ban&&(UI.ban.t-=D)<=0)UI.ban=null;if(UI.st==='play'){tickInput(D);G.step(D)}else G.idle&&G.idle(D);stepParts(D)};
   const draw=()=>{const g=SCR.g;if(!g)return;g.setTransform(1,0,0,1,0,0);if(UI.shake>0&&!RM)g.setTransform(1,0,0,1,Math.round(rand(-4,4)*UI.shake),Math.round(rand(-4,4)*UI.shake));G.draw(g);const x=blit();if(UI.st==='play'){G.hud(x);drawBanner(x)}};
   /* the game moves in even 1/60 s steps; a screen that refreshes faster only redraws when something moved, and menus redraw half as often */
-  const loop=t=>{requestAnimationFrame(loop);let n=0;const dt=frameTime(t);if(!window.T850.hold){acc+=dt;while(acc>=D-1e-4){acc-=D;step();n++}}if(n&&(UI.st==='play'||(odd^=1)))draw()};
+  const loop=t=>{requestAnimationFrame(loop);let n=0;const dt=frameTime(t);if(!window.T850.hold&&!PAUSE.on){acc+=dt;while(acc>=D-1e-4){acc-=D;step();n++}}if(n&&(UI.st==='play'||(odd^=1)))draw()};
   window.T850=Object.defineProperties({hold:false,G,step(n){for(let i=0;i<n;i++)step()},draw,ui:UI},Object.getOwnPropertyDescriptors(G.hook||{}));
   onStage();G.menu();const prep=()=>G.warm&&warmUp(G.warm(),1);window.warmGame=prep;prep();requestAnimationFrame(loop)}
 function play(){window.warmGame&&warmGame();closePanel();UI.st='play';UI.ban=null;IN.hold={};IN.hit={};PT.length=FL.length=0}

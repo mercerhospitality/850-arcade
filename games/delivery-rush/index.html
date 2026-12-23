@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="32x32" href="../../icons/icon-64.png"><link rel="apple-touch-icon" href="../../icons/icon-180.png">
 <title>Slice House Delivery Rush</title>
 <meta name="claude:search" content="A wild 3D arcade pizza delivery driving game set in a bayside Florida town, styled like Crazy Taxi. Drive a boxy late-80s sedan, a delivery van or a scooter with a pizza topper, haul pies from three pizza shops, drift, jump, near-miss traffic, smash props and wreck out. Day, sunset and night driving, two bridges, marinas, GPS route minimap, car damage, boost, a free-roam crash mode and a local leaderboard.">
@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:light dark;--red:#d6322b;--ink:#141414;--cheese:#f6c343;--paper:#fbf7f0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#7fc3ef;color:var(--paper);font:16px/1.4 "Special Elite","Courier New",monospace;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fc3ef;color:var(--paper);font:16px/1.4 "Special Elite","Courier New",monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 #game{position:fixed;inset:0;background:linear-gradient(#2f7fe0,#bfe6ff 60%);touch-action:none}
 #game canvas{display:block}
 button{font:inherit;cursor:pointer;border:0}
@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cheese);outline
 #speed{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 55%,transparent 0deg 4deg,rgba(255,255,255,.55) 4deg 4.5deg);-webkit-mask:radial-gradient(circle at 50% 55%,transparent 38%,#000 80%);mask:radial-gradient(circle at 50% 55%,transparent 38%,#000 80%)}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
-.top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.top{position:absolute;top:calc(10px + var(--st));left:calc(10px + var(--sl));right:calc(10px + var(--sr));display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #cash{font-size:30px;line-height:1;color:var(--cheese)}
 #cnt{font-size:13px;margin-top:4px}
 .meter{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11px}
@@ -46,8 +46,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cheese);outline
 #map{width:124px;height:124px;border-radius:50%;border:3px solid #141414;display:block;background:#2e8db3}
 #street{background:#1f6b3a;color:#fff;border:2px solid #fff;border-radius:6px;padding:2px 9px;font:700 14px Arial,Helvetica,sans-serif;outline:2px solid #1f6b3a;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctl{display:flex;gap:6px;pointer-events:auto}
-.ctl button{width:44px;height:44px;border-radius:10px;background:rgba(20,20,20,.82);color:var(--paper);font-size:15px}
-#bag{position:absolute;top:122px;left:10px;display:flex;flex-direction:column;gap:5px}
+.ctl button{touch-action:manipulation;width:44px;height:44px;border-radius:10px;background:rgba(20,20,20,.82);color:var(--paper);font-size:15px}
+#bag{position:absolute;top:calc(122px + var(--st));left:calc(10px + var(--sl));display:flex;flex-direction:column;gap:5px}
 .pie{font-size:12px;background:rgba(20,20,20,.82);border-radius:8px;padding:5px 8px;min-width:168px}
 .pie div{display:flex;justify-content:space-between;gap:8px}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:4px}
@@ -64,7 +64,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--cheese);outline
 ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:14px}.gl li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.gl li.done{color:#48c25a}.card .gl li.done{color:#1f7a35}
 #objline{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:15px;background:rgba(20,20,20,.82);padding:6px 14px;border-radius:999px;white-space:nowrap}
 @media (max-width:600px){#cash{font-size:24px}#clock{font-size:34px}#map{width:100px;height:100px}#street{font-size:12px;max-width:120px}.ctl button{width:40px;height:40px}.pie{min-width:150px}}
-@media (pointer:coarse){#objline{left:12px;transform:none;bottom:64px;font-size:12px;max-width:min(52vw,calc(100vw - 206px));white-space:normal}}
+@media (pointer:coarse){#objline{left:calc(12px + var(--sl));transform:none;bottom:calc(64px + var(--sb));font-size:12px;max-width:min(52vw,calc(100vw - 206px));white-space:normal}}
 </style>
 <div id="speed"></div><div id="flash"></div>
 <div id="hud">
@@ -94,8 +94,8 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
 #steer{position:absolute;left:0;bottom:0;width:50%;height:62%;pointer-events:auto;touch-action:none}
 #joy{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(20,20,20,.25);display:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#fff;opacity:.9}
-#hint{position:absolute;left:18px;bottom:26px;font-size:13px;max-width:40vw}
-.pedals{position:absolute;right:12px;bottom:16px;display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+#hint{position:absolute;left:calc(18px + var(--sl));bottom:calc(26px + var(--sb));font-size:13px;max-width:40vw}
+.pedals{position:absolute;right:calc(12px + var(--sr));bottom:calc(16px + var(--sb));display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
 .pcol{display:flex;flex-direction:column;gap:8px}
 .pedals button{border-radius:50%;color:#fff;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.4);font-family:Bungee,Impact,sans-serif;width:62px;height:62px;font-size:11px}
 #gas{width:100px;height:100px;background:var(--red);font-size:19px}
@@ -103,6 +103,14 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
 #drf{background:#e08a17}
 #bst{background:#1f6fd1}
 .pedals button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+/* tablets: bigger gauges, and pedals sized and raised to where a thumb rests when holding one */
+@media (pointer:coarse) and (min-width:600px) and (min-height:600px){
+ .top,#bag{zoom:1.3}.ctl{gap:8px}#goalbox{zoom:1.25;top:33%}.pp{font-size:42px}.pp.big{font-size:60px}
+ #hint{font-size:17px;bottom:calc(max(26px,9vh) + var(--sb));left:calc(28px + var(--sl))}#objline{font-size:17px;left:calc(24px + var(--sl));bottom:calc(max(26px,9vh) + 44px + var(--sb))}
+ .pedals{right:calc(20px + var(--sr));bottom:calc(max(20px,9vh) + var(--sb));gap:16px}.pcol{gap:14px}.pedals button{width:84px;height:84px;font-size:14px}#gas{width:136px;height:136px;font-size:26px}
+ #steer{height:70%}
+}
+@media (pointer:coarse) and (min-width:600px) and (min-height:900px){.ov .card{zoom:1.3}}
 </style>
 <div id="touch">
   <div id="steer"><div id="hint" class="out">Drag here to steer</div><div id="joy"><div id="knob"></div></div></div>
@@ -110,7 +118,7 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
 </div>
 
 <style>
-.ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(10,30,60,.35);overflow:auto}
+.ov{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));background:rgba(10,30,60,.35);overflow:auto}
 #titleOv{background:linear-gradient(90deg,rgba(10,30,60,.45),rgba(10,30,60,0) 70%)}
 @media (min-width:820px){#titleOv{justify-content:flex-start;padding-left:5vw}#titleOv .card{margin:auto 0}}
 @media (max-width:819px){#titleOv .card{margin:0 auto auto}#titleOv{background:linear-gradient(rgba(10,30,60,.4),rgba(10,30,60,0) 75%)}}
@@ -795,7 +803,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(KM[e.code
 addEventListener('keyup',e=>{const k=KM[e.code];if(!k)return;codes[e.code]=0;keys[k]=Object.keys(codes).some(c=>codes[c]&&KM[c]===k)?1:0;});
 if(MOB)$('#ctlHelp').textContent='Drag left side to steer · GAS, BRAKE, DRIFT, BOOST on the right · tap the map to honk';
 {const st=$('#steer'),joy=$('#joy'),knob=$('#knob');let id=null,bx=0,by=0;
- st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);const r=st.getBoundingClientRect();bx=e.clientX;by=e.clientY;joy.style.left=(bx-r.left)+'px';joy.style.top=(by-r.top)+'px';joy.style.display='block';$('#hint').style.display='none';});
+ st.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;st.setPointerCapture(id);const r=st.getBoundingClientRect();bx=e.clientX;by=e.clientY;joy.style.left=(bx-r.left)+'px';joy.style.top=(by-r.top)+'px';joy.style.display='block';$('#hint').style.display='none';});
  st.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;let dx=e.clientX-bx,dy=e.clientY-by;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d;}knob.style.transform=`translate(${dx}px,${dy}px)`;tin.steer=dx/m;tin.joyT=clamp(-dy/m,-1,1);if(Math.abs(tin.joyT)<.35)tin.joyT=0;});
  const end=e=>{if(e.pointerId!==id)return;id=null;tin.steer=0;tin.joyT=0;joy.style.display='none';knob.style.transform='';};
  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);

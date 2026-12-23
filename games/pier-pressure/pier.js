@@ -43,7 +43,7 @@ const SHARK=i=>pix('shark'+i,96,46,x=>{const t=i?4:-4;poly(x,[[-34,0],[-46,-14+t
 const JELLY=i=>pix('jel'+i,40,46,x=>{for(let q=-2;q<3;q++)line(x,[[q*4,2],[q*4+(i?3:-3),10],[q*4-(i?2:-2),18]],1.8,'#ff9cc2');x.beginPath();x.ellipse(0,0,13,i?12:10,0,Math.PI,0);x.closePath();x.lineWidth=2;x.strokeStyle=OL;x.stroke();x.fillStyle='#ff6fa3';x.fill();oval(x,-4,-5,4,2.4,'#ffd0e4')});
 const TURT=i=>pix('turt'+i,64,40,x=>{const t=i?6:-6;poly(x,[[8,0],[14,14+t],[2,6]],'#5aa044',1);poly(x,[[-10,2],[-20,10-t*.6],[-14,0]],'#5aa044',1);oval(x,22,-3,7,5.6,'#7ac05a',0,1);bx(x,24,-6,2,3,'#111');oval(x,0,-2,17,10,'#8a6a3a',0,1);for(const[a,b]of[[-7,-4],[1,-6],[8,-3],[-2,1]])oval(x,a,b,3.4,2.6,'#c09a56')});
 /* ---- a cast ---- */
-const WW=()=>Math.min(SCR.VW,300),X0=()=>(SCR.VW-WW())/2;
+const WW=()=>200,/* the lane is the same width on every screen */X0=()=>(SCR.VW-WW())/2;
 function cast(){const lim=MAXY(DEPTH[save.up.len]);S={st:'ready',t:0,y:0,x:WW()/2,tx:WW()/2,sp:0,lim,cap:CAP[save.up.str],bait:save.up.bait+1,E:[],C:[],next:120,shield:0,zap:0,haul:0,cnt:0,fly:null,miss:0,combo:0,cam:0,got:{},fresh:[],lost:0,rec:null,maxd:0};for(const f of save.n?[]:[1])S.tut=1;play();Music.play(SONGS850.calm);save.n++}
 const inDepth=(ft)=>FISH.filter(f=>ft>=f.a&&ft<=f.z);
 function spawnTo(y){while(S.next<y&&S.next<S.lim+160){const ft=y2ft(S.next),W=WW(),R=Math.random(),d=Math.random()<.5?1:-1,x=rand(0,W);const L=inDepth(ft);if(R<.06&&ft>130)S.E.push({k:'jelly',x,y:S.next,vx:d*8,t:rand(0,9)});else if(R<.1&&ft>260)S.E.push({k:'shark',x,y:S.next,vx:d*rand(60,90),t:0});else if(R<.125&&ft>90&&ft<900)S.E.push({k:'turtle',x,y:S.next,vx:d*24,t:0});else if(R<.185){const j=JUNK[Math.random()<.08&&ft>400?5:Math.random()*5|0];S.E.push({k:'f',f:j,x,y:S.next,vx:0,t:0})}
@@ -59,7 +59,7 @@ function step(d){S.t+=d;const W=WW();if(S.full>0)S.full-=d;
   const dn=S.st==='down',deep=1+S.y/3800;
   if(dn){const v=(IN.y>.5||S.fast?1.25:1)*Math.min(330,125*deep);S.sp+=(v-S.sp)*d*3;S.y+=S.sp*d;if(S.y>=S.lim){S.y=S.lim;startReel('End of the line')}}
   else{const v=-Math.min(300,(S.ride>0?230:S.C.length>=S.cap?150:112)*deep*(S.t<.5?S.t*2:1));S.ride=Math.max(0,(S.ride||0)-d);S.sp+=(v-S.sp)*d*4;S.y+=S.sp*d;if(S.y<=6){S.y=0;return surface()}}
-  spawnTo(S.y+SCR.VH);S.cam+=(S.y+(SCR.VH<300?(dn?1:-.4)*Math.min(56,S.y*.3):0)-S.cam)*Math.min(1,d*8);S.cam=Math.max(0,S.cam);
+  spawnTo(S.y+440);S.cam+=(S.y+(SCR.VH<300?(dn?1:-.4)*Math.min(56,S.y*.3):0)-S.cam)*Math.min(1,d*8);S.cam=Math.max(0,S.cam);
   for(const e of S.E){e.t+=d;e.x+=e.vx*d;if(e.k==='shark'&&!dn&&S.C.length&&Math.abs(e.y-S.y)<90){e.vx+=Math.sign(S.x-e.x)*120*d;e.vx=clamp(e.vx,-120,120);e.y+=Math.sign(S.y+14-e.y)*18*d}const m=e.f?e.f.l||20:40;if(e.x<-m){e.x=W+m}if(e.x>W+m){e.x=-m}
     const r=e.k==='f'?Math.max(9,(e.f.l||18)*.42):e.k==='shark'?26:e.k==='turtle'?20:13,ry=e.k==='f'?Math.max(7,(e.f.h||16)*.5):e.k==='shark'?13:12;if(Math.abs(e.x-S.x)<r+5&&Math.abs(e.y-S.y)<ry+6){
       if(e.k==='turtle'){if(!e.done){e.done=1;S.shield=2.2;if(!dn)S.ride=1.6;SFX.eat();float(X0()+S.x,hy()-20,'TURTLE TAXI','#a8ff9a',19,1.2)}}
@@ -86,12 +86,16 @@ let dg=null;function down(x,y){if(S.st==='ready')return drop(),dg=[x,S.tx];if(S.
 const DC=['#2aa7c8','#1c7fae','#155a94','#123f78','#0f2a5a','#0c1a40','#080f28','#050818'];
 function water(y){const f=y2ft(Math.max(0,y));const st=[0,120,300,560,900,1400,2100,3000];let i=0;while(i<6&&f>st[i+1])i++;return mixc(DC[i],DC[i+1],clamp((f-st[i])/(st[i+1]-st[i]),0,1))}
 function rock(g,x,y,w,h,k,c,c2){for(let i=0;i<h;i+=4){const q=Math.sin((y+i)*.05+k)*6+Math.sin((y+i)*.13+k*2)*4+10;box(g,k?x+w-q-4:x,i+0,q+4,4,c);box(g,k?x+w-q-4:x+q+2,i,2,4,c2)}}
+/* reef walls either side of the lane on a wide screen */
+function reef(g,x0,ww,W,HH,top,wl){for(let y=top-((top-wl)%4);y<HH;y+=4){const d=y-wl,q=Math.max(0,Math.min(x0,x0-10-Math.sin(d*.045)*5-Math.sin(d*.13+2)*4)),r=Math.max(0,Math.min(x0,x0-10-Math.sin(d*.05+3)*5-Math.sin(d*.11)*4)),b=(d/4|0)*7919%23,c=mixc(water(d),'#0a1428',.55),e=mixc(water(d),'#8fd0c8',.22);
+    box(g,0,y,q,4,c);box(g,q-2,y,2,4,e);box(g,W-r,y,r+1,4,c);box(g,W-r,y,2,4,e);if(b<9&&q>14){box(g,q*(.1+b*.09),y,7,2,e);box(g,W-r*(.1+b*.09),y,7,2,e)}}
+  const T=UI.t,first=Math.floor((top-wl)/90);for(let i=first;i<first+7;i++)for(const s of[0,1]){const y=i*90+s*40+wl+30;if(y<top+40||i<0||x0<34)continue;const x=s?W-x0*(.3+(i*37%40)/100):x0*(.3+(i*53%40)/100),c=['#ff6fa3','#ffb52e','#39d08a','#a06ae0'][(i+s)%4];g.globalAlpha=.75;for(let j=0;j<9;j++)box(g,x+Math.sin(T*1.4+j*.5+i)*j*.5-2,y-j*4,4-j*.3,4,c);g.globalAlpha=1}}
 function draw(g){const W=SCR.VW,HH=SCR.VH,sf=SURF(),cam=S?S.cam:0,wl=sf-cam;
   if(wl>0){const k='sky|'+W+'|'+HH;if(!PIXC[k]){const c=mk(W,HH);skyBands(c.getContext('2d'),W,HH,['#3a5aa8','#e88a8a','#ffd08a'],sf);disc(c.getContext('2d'),W*.78,sf-30,18,'#fff0b0');PIXC[k]=c}g.drawImage(PIXC[k],0,-cam);for(let i=0;i<4;i++)cloud(g,((i*110+UI.t*4)%(W+90))-50,40+i%3*22-cam,10,'#ffd8c8','#e8a8a8')}
   for(let y=Math.max(0,wl);y<HH;y+=6)box(g,0,y,W,6,water(y-wl));const T=UI.t;
   /* shafts of light, bubbles, and things on the way down */if(cam<1500){g.globalAlpha=.1*(1-cam/1500);for(let i=0;i<5;i++)poly(g,[[i*70-20,Math.max(0,wl)],[i*70+8,Math.max(0,wl)],[i*70-30+Math.sin(T*.4+i)*12,HH],[i*70-80+Math.sin(T*.4+i)*12,HH]],'#fff');g.globalAlpha=1}
   for(let i=0;i<16;i++){const y=((i*61-T*22-cam*.7)%HH+HH)%HH;if(y>wl)box(g,(i*47+Math.sin(T+i)*5)%W,y,1+i%2,1+i%2,'rgba(220,245,255,.45)')}
-  const x0=S?X0():(W-WW())/2,ww=WW();if(W>ww+10){box(g,0,Math.max(0,wl),x0,HH,'rgba(4,8,20,.55)');box(g,x0+ww,Math.max(0,wl),x0+2,HH,'rgba(4,8,20,.55)')}
+  const x0=S?X0():(W-WW())/2,ww=WW();if(W>ww+10)reef(g,x0,ww,W,HH,Math.max(0,wl),wl)
   /* wreck and sea floor marks at set depths */for(const[ft,fn]of MARK){const y=MAXY(ft)-cam+sf;if(y>-120&&y<HH+120)fn(g,x0,y,ww)}
   /* pier */const py=wl-46;if(wl>-420){for(const a of[8,56]){box(g,x0+a,py+6,9,420,'#5a3e28');box(g,x0+a,py+6,3,420,'#7a5636');for(let i=0;i<14;i++)if(py+60+i*26>wl)box(g,x0+a-1,py+60+i*26,11,4,'#4a7a5a')}}
   if(wl>-10){box(g,0,py,x0+88,8,'#a8784a');box(g,0,py,x0+88,2,'#c8985a');box(g,0,py+8,x0+88,3,'#5a3e28');const up=S&&(S.st==='air'||S.st==='up'),c=ROSTER[save.who];putSprite(g,c,up?'situp':'sit',null,x0+58,py+21,1);
@@ -128,4 +132,4 @@ function log(r){const all=FISH.concat(JUNK),o=panel(`<h2>Logbook</h2><p>${Object
 function menu(){UI.st='menu';S=null;Music.stop();panel(`<h2>Pier Pressure</h2><p>There is something down there. There is a lot of something down there.</p><div class="how"><span><b>Going down:</b> drag to dodge. Deeper is better.</span><span><b>Coming up:</b> hit every fish you can.</span><span><b>At the top:</b> tap them into the cooler.</span></div><div class="picks">${ROSTER.map((c,i)=>`<button class="pick" id="pk${i}" aria-pressed="${i===save.who}"><canvas width="96" height="72"></canvas><b>${c.n}</b></button>`).join('')}</div><div class="stick"><div class="row">${save.n?'<button class="btn" id="sh">Bait shop</button>':''}<button class="btn pri" id="go">Go fishing</button></div></div>`);
   ROSTER.forEach((c,i)=>{const e=$('pk'+i);portrait(e.querySelector('canvas').getContext('2d'),c,0,0,96,72);e.onclick=()=>{save.who=i;keep();SFX.sel();ROSTER.forEach((_,j)=>$('pk'+j).setAttribute('aria-pressed',j===i))}});$('go').onclick=cast;if($('sh'))$('sh').onclick=()=>shop()}
 const warm=()=>[...['sit','situp'].map(p=>()=>sprite(ROSTER[save.who],p,null)),...FISH.concat(JUNK).flatMap(f=>[()=>itemSpr(f,0),()=>itemSpr(f,1)]),...[0,1].flatMap(i=>[()=>SHARK(i),()=>JELLY(i),()=>TURT(i)])];
-mini({warm,view:()=>[196,236,360],menu,step,draw,hud,down,move:movep,up(){dg=null},hook:{start:cast,drop,grab,FISH,UP,DEPTH,MAXY,y2ft,log,get s(){return S},save}});
+mini({warm,view:()=>[200,240,460],menu,step,draw,hud,down,move:movep,up(){dg=null},hook:{start:cast,drop,grab,FISH,UP,DEPTH,MAXY,y2ft,log,get s(){return S},save}});

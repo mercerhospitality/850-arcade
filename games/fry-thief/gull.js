@@ -30,11 +30,12 @@ const ZONES=[{n:'The beach',sub:'Lunch is served',sky:['#3fa9e8','#8fd6f2','#e6f
  {n:'Night swoop',sub:'They will never see you',sky:['#0c1238','#20286a','#4a4a90'],sea:'#141c50',sea2:'#3a4a90',sand:'#7a7898',sand2:'#5c5a7e',night:1,who:['bro','selfie','dad','noodle','sales']}];
 let S=null,hatN=0;
 const gy=()=>SCR.VH-26,cruise=()=>Math.max(44,gy()-150);
-const ZL=2600;
-function start(){S={x:0,y:cruise(),vy:0,sp:104,hp:3,inv:0,fuel:1,score:0,combo:0,ct:0,flock:0,fz:0,ammo:3,E:[],D:[],next:260,air:500,dist:0,zone:-1,eaten:0,splats:0,top:0,wing:0,tut:0,over:0,big:0,flip:0};UI.shake=0;play();Music.play(SONGS850.play);SFX.go()}
+const ZL=2600,AHEAD=340;/* things appear this far ahead of the gull on every screen */
+let lastG=0;
+function start(){lastG=gy();S={sx:SCR.VW*.27,x:0,y:cruise(),vy:0,sp:104,hp:3,inv:0,fuel:1,score:0,combo:0,ct:0,flock:0,fz:0,ammo:3,E:[],D:[],next:260,air:500,dist:0,zone:-1,eaten:0,splats:0,top:0,wing:0,tut:0,over:0,big:0,flip:0};UI.shake=0;play();Music.play(SONGS850.play);SFX.go()}
 function mult(){return 1+Math.min(4,Math.floor(S.combo/4))}
 function add(p,x,y,s,c){const v=Math.round(p*mult());S.score+=v;float(x-S.x,y,(s?s+' ':'')+'+'+v,c||'#ffd23f',p>=60?24:p>5?17:13,.9)}
-function spawn(){const z=ZONES[Math.max(0,S.zone)%4],h=S.dist/ZL,x=S.x+SCR.VW+60,R=Math.random(),G=gy();
+function spawn(){const z=ZONES[Math.max(0,S.zone)%4],h=S.dist/ZL,x=S.x+S.sx+AHEAD,R=Math.random(),G=gy();
   const person=(o)=>S.E.push(Object.assign({k:'man',x,c:FOES[pickOf(z.who)],dir:Math.random()<.5?1:-1,food:pickOf(['fries','fries','dog','corn','cone','slice','cake','shrimp']),st:'idle',t:Math.random()*9,v:0},o));
   if(!S.big&&S.dist>900||S.dist>(S.big||0)+3400&&S.big){S.big=S.dist;person({food:'grouper',c:FOES.dad});S.next=x+170;return}
   if(R<.4){person({v:Math.random()<.4?rand(-26,26):0});S.next=x+rand(74,130)-h*4;return}
@@ -45,7 +46,7 @@ function spawn(){const z=ZONES[Math.max(0,S.zone)%4],h=S.dist/ZL,x=S.x+SCR.VW+60
   if(R<.94){S.E.push({k:'tan',x:x+30,c:FOES[pickOf(['dad','bird','noodle'])],t:0});S.next=x+130;return}
   S.E.push({k:'grill',x:x+20,t:0,n:3});S.next=x+130}
 const GUARD=Object.assign({},FOES.bro,{hat:{k:'visor',c:'#e8433a'},hair:{k:'short',c:'#e6c56e'},shades:'#ffd23f',top:{k:'tank',c:'#e8433a'},legs:{k:'short',c:'#e8433a',p:'#fff'},zinc:1,stub:0});
-function airSpawn(){const x=S.x+SCR.VW+40,h=S.dist/ZL,R=Math.random();if(R<.42)S.E.push({k:'kite',x,y:rand(34,cruise()+36),b:rand(0,6),c:pickOf([['#ff5aa5','#ffd23f'],['#39d08a','#fff'],['#ff8a3c','#5fd0f0']])});else if(R<.62)S.E.push({k:'ball',x,y:gy()-60,vx:-40,vy:-250});else if(R<.8&&h>.8)S.E.push({k:'drone',x,y:cruise()+20,t:0});else S.E.push({k:'bit',f:'fries',x,y:rand(40,cruise()+60)});S.air=S.dist+rand(300,520)/(1+h*.12)}
+function airSpawn(){const x=S.x+S.sx+AHEAD-20,h=S.dist/ZL,R=Math.random();if(R<.42)S.E.push({k:'kite',x,y:rand(34,cruise()+36),b:rand(0,6),c:pickOf([['#ff5aa5','#ffd23f'],['#39d08a','#fff'],['#ff8a3c','#5fd0f0']])});else if(R<.62)S.E.push({k:'ball',x,y:gy()-60,vx:-40,vy:-250});else if(R<.8&&h>.8)S.E.push({k:'drone',x,y:cruise()+20,t:0});else S.E.push({k:'bit',f:'fries',x,y:rand(40,cruise()+60)});S.air=S.dist+rand(300,520)/(1+h*.12)}
 function hurt(e){if(S.inv>0||S.fz>0||S.over)return;S.hp--;S.inv=1.6;S.combo=0;S.vy=-150;UI.shake=.8;SFX.squawk();SFX.hit();buzz(60);burst(S.sx,S.y,['#fff','#cdd6dc','#a9b6c2'],16,130,120);float(S.sx,S.y-14,'OW','#ff5d4a',22);if(S.hp<=0)die('hit')}
 function die(w){if(S.over)return;S.over=1;S.why=w;S.end=1.5;Music.stop();SFX.lose()}
 function eat(e,p,x,y){const f=F[e];S.fuel=Math.min(1,S.fuel+(e==='fry'?.012:.12+f.p/600));if(e!=='fry'){S.combo++;S.ct=5;S.eaten++;S.ammo=Math.min(5,S.ammo+1);if(!(S.fz>0))S.flock+=e==='grouper'?.4:.09;SFX.pick();buzz(12);if(e==='grouper'){SFX.eat();banner('THE SANDWICH','A $19 grouper sandwich. Gone.')}burst(x-S.x,y,['#ffd23f','#e8433a','#fff'],7,90)}else SFX.warn();add(p,x,y,e==='grouper'?'GROUPER!':'');S.top=Math.max(S.top,mult());
@@ -59,9 +60,9 @@ function step(d){const G=gy(),dive=IN.hold.k||IN.hold.j||S.touch||IN.y>.5,h=S.di
   S.y+=S.vy*d;if(S.y>G-10){S.y=G-10;S.vy=0;if(Math.random()<.4)burst(S.sx-8,G-4,[ZONES[S.zone%4].sand2],1,50)}S.y=Math.max(16,S.y);S.sx=SCR.VW*.27;S.wing+=d*(S.vy<-40?16:7);
   S.fuel-=d*(.034+h*.0022);if(S.fuel<=0&&!(S.fz>0))die('hungry');
   if(S.fz>0){S.fz-=d;if(S.fz<=0){Music.stop();Music.play(SONGS850.play)}}
-  const zi=Math.floor(S.dist/ZL);if(zi!==S.zone){S.zone=zi;const z=ZONES[zi%4];if(zi){SFX.go();if(S.hp<3){S.hp++;float(S.sx,S.y-20,'+1 ♥','#ff5d4a',22,1.2)}}banner(z.n,zi>3?'Lap '+(1+(zi>>2))+', hungrier than ever':z.sub)}
+  const zi=Math.max(0,Math.floor(S.dist/ZL));if(zi!==S.zone){S.zone=zi;const z=ZONES[zi%4];if(zi){SFX.go();if(S.hp<3){S.hp++;float(S.sx,S.y-20,'+1 ♥','#ff5d4a',22,1.2)}}banner(z.n,zi>3?'Lap '+(1+(zi>>2))+', hungrier than ever':z.sub)}
   if(took('p')||took('s')){if(S.ammo>0){S.ammo--;S.D.push({x:S.x+S.sx-6,y:S.y+6,vy:60});tone(700,220,.16,'sine',.2)}else tone(160,140,.08,'square',.08)}
-  if(S.x+SCR.VW+60>S.next)spawn();if(S.dist>S.air)airSpawn();move(d)}
+  if(S.x+S.sx+AHEAD>S.next)spawn();if(S.dist>S.air)airSpawn();move(d)}
 function hitR(x,y,r){const X=S.x+S.sx+3;return Math.hypot(x-X,y-S.y)<r}
 function move(d){const G=gy(),X=S.x+S.sx,fz=S.fz>0;
   for(const b of S.D){b.vy+=520*d;b.y+=b.vy*d;b.x+=S.sp*.55*d;if(b.y>G+6){b.dead=1;burst(b.x-S.x,G,['#fff','#e8efe0'],5,60)}}
@@ -123,4 +124,4 @@ function menu(){UI.st='menu';S=null;Music.stop();const b=best(SLUG,0);hatN=Math.
   HATS.forEach((h,i)=>{const e=$('h'+i);e.querySelector('canvas').getContext('2d').drawImage(gullSpr(0,i),0,0);e.onclick=()=>{hatN=i;store('gull-hat',i);SFX.sel();HATS.forEach((_,j)=>$('h'+j).setAttribute('aria-pressed',j===i))}});$('go').onclick=start}
 const people=[...new Set(ZONES.flatMap(z=>z.who))].map(k=>FOES[k]),poses=['idle0','idle1','grab','hurt',...[0,1,2,3,4,5].map(i=>'run'+i),...[0,1,2,3,4,5,6,7].map(i=>'walk'+i)];
 const warm=()=>[...Object.keys(F).map(k=>()=>food(k)),...[0,1,2,3,4].map(i=>()=>gullSpr(i,hatN)),()=>DOG(0),()=>DOG(1),...['idle0','idle1','wind','swing','hurt'].map(p=>()=>sprite(GUARD,p,null)),...poses.flatMap(p=>people.map(c=>()=>sprite(c,p,null))),...[0,1,2,3].map(i=>()=>gullSpr(i,0)),...['dad','bird','noodle'].map(k=>()=>sprite(FOES[k],'down',null))];
-mini({warm,view:()=>[210,226,330],menu,step,draw,hud,down(){S&&(S.touch=1)},up(){S&&(S.touch=0)},hook:{start,get s(){return S}}});
+mini({warm,view:()=>[210,226,330],size(){/* turned mid-flight: everything stays where it was, measured from the sand and the gull */const G=gy();if(S){const d=G-lastG,o=SCR.VW*.27;S.x+=S.sx-o;S.sx=o;S.y+=d;for(const e of S.E)if(e.k!=='dog'&&e.y!=null)e.y+=d;for(const b of S.D)b.y+=d;PT.length=0}lastG=G},menu,step,draw,hud,down(){S&&(S.touch=1)},up(){S&&(S.touch=0)},hook:{start,get s(){return S}}});

@@ -46,9 +46,11 @@ function pause(){if(paused||!$('ov').hidden)return;paused=true;Mus.was=!!(Mus.a&
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(Snd.ac)Snd.ac.suspend()}else if(!paused&&Snd.ac)Snd.ac.resume().catch(()=>{})});
 
 /* ---------- canvas helpers ---------- */
-/* QCAP drops once if the phone can't keep up */
-let QCAP=2;
-function fit(c){const r=c.getBoundingClientRect(),d=Math.min(QCAP,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width||1,H:r.height||1,d}}
+/* A tablet has up to six times the pixels of a phone, so sharpness comes from a pixel budget.
+   QK shrinks if the device can't keep up. UI scales words and controls up on tablets. */
+let QK=1,UI=1;
+const sharp=(w,h,top,budget)=>Math.max(.75,Math.min(top,window.devicePixelRatio||1,Math.sqrt(budget/(w*h)))*QK);
+function fit(c){const r=c.getBoundingClientRect(),W=r.width||1,H=r.height||1,d=sharp(W,H,2,3.2e6);if(c.id==='c')UI=clamp(Math.min(W,H)/520,1,1.5);c.width=Math.max(1,Math.round(W*d));c.height=Math.max(1,Math.round(H*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W,H,d}}
 const layer=(w,h,d,draw)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*d));c.height=Math.max(1,Math.ceil(h*d));const x=c.getContext('2d');x.scale(d,d);draw(x,w,h);return c};
 function grad(x,x0,y0,x1,y1,...cs){const g=x.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g}
 /* scenery that never moves gets its own canvas behind the game, so it isn't redrawn every frame */
@@ -56,7 +58,7 @@ function backdrop(c){const b=document.createElement('canvas');b.setAttribute('ar
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
 const P=[],FL=[];
 function burst(px,py,cols,n,spd,g){if(RM)n=Math.min(n,5);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=spd*(.3+Math.random());P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.4,l:1,c:cols[i%cols.length],s:3+Math.random()*5,r:a,g:g==null?600:g})}}
-function word(px,py,s,c,size){size=size||26;/* new words push older ones out of the way */for(const f of FL)if(Math.abs(f.y-py)<size&&Math.abs(f.x-px)<120)f.y=py-size*1.05;FL.push({x:px,y:py,s,c:c||'#fff',t:1.1,z:size||26})}
+function word(px,py,s,c,size){size=(size||26)*UI;/* new words push older ones out of the way */for(const f of FL)if(Math.abs(f.y-py)<size&&Math.abs(f.x-px)<120)f.y=py-size*1.05;FL.push({x:px,y:py,s,c:c||'#fff',t:1.1,z:size})}
 function fx(x,dt,W){for(let i=P.length-1;i>=0;i--){const p=P[i];p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*1.5;p.r+=dt*7;if(p.l<=0){P.splice(i,1);continue}x.save();x.globalAlpha=Math.min(1,p.l*2);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.7);x.restore()}
   for(let i=FL.length-1;i>=0;i--){const f=FL[i];f.t-=dt;f.y-=dt*38;if(f.t<=0){FL.splice(i,1);continue}let k=f.t>1?1+(f.t-1)*3:1;x.save();x.globalAlpha=Math.min(1,f.t*2.5);x.font=`${f.z}px Disp,"Arial Black",sans-serif`;const mw=x.measureText(f.s).width;if(W&&mw>W-24)k*=(W-24)/mw;const w=mw*k/2+8;x.translate(W?clamp(f.x,w,Math.max(w,W-w)):f.x,f.y);x.scale(k,k);x.textAlign='center';x.lineJoin='round';x.lineWidth=f.z*.24;x.strokeStyle='rgba(8,24,34,.85)';x.strokeText(f.s,0,0);x.fillStyle=f.c;x.fillText(f.s,0,0);x.restore()}}
 let shakeV=0;const shake=v=>{if(!RM)shakeV=Math.max(shakeV,v)};
@@ -73,13 +75,16 @@ function gameOver(title,text,score){Mus.stop();const old=best(0),b=best(score),r
   /* a thumb still tapping the game must not restart it by accident */
   $('go').disabled=true;setTimeout(()=>{$('go').disabled=false},600)}
 {const b=document.createElement('button');b.className='snd';b.id='snd';const set=()=>{b.textContent=Snd.muted?'♪ Off':'♪ On';b.setAttribute('aria-label',Snd.muted?'Turn sound on':'Turn sound off')};b.onclick=()=>{Snd.mute(!Snd.muted);set()};set();document.querySelector('.top').appendChild(b);
- for(const e of['contextmenu','gesturestart','dblclick'])document.addEventListener(e,v=>v.preventDefault());
+ /* no loupe, text selection or page drag while a finger is on the game */
+ for(const e of['touchstart','touchmove'])$('c').addEventListener(e,v=>v.cancelable&&v.preventDefault(),{passive:false});
+ for(const e of['contextmenu','gesturestart','dblclick','selectstart'])document.addEventListener(e,v=>v.preventDefault());
  /* iPhones only allow sound to start as a finger lifts */
  for(const e of['pointerdown','pointerup','touchend','click'])addEventListener(e,()=>{if(!paused)Snd.on()},true);addEventListener('keydown',()=>Snd.on(),true)}
 /* fixed cap on frame time; T.tick lets tests step the clock */
-function run(frame,refit){let l=0,n=0,sum=0,was=0,q=0;/* q: 0 watching, 1 tried a softer picture, 2 settled */
- const watch=ms=>{if(q>1||ms>200||!refit)return;sum+=ms;if(++n<90)return;const a=sum/n;n=sum=0;if(!q){if(a>24){was=a;q=1;QCAP=1.4;refit()}}else{q=2;if(a>was*.88){QCAP=2;refit()}}};
- const T=window.T=window.T||{};T.frame=frame;requestAnimationFrame(function f(t){const ms=t-l,dt=Math.min(.05,ms/1000||0);l=t;if(!T.hold&&!paused){frame(dt);if($('ov').hidden&&!document.hidden)watch(ms)}requestAnimationFrame(f)})}
+function run(frame,refit){let l=0,n=0,sum=0,was=0,done=false;
+ /* too slow: soften the picture a step. If a step doesn't help, the picture isn't the problem, so put it back */
+ const watch=ms=>{if(done||ms>200||!refit)return;sum+=ms;if(++n<90)return;const a=sum/n;n=sum=0;if(was&&a>was*.9){QK/=.72;done=true;refit()}else if(a>24&&QK>.55){was=a;QK*=.72;refit()}else was=0};
+ const T=window.T=window.T||{};T.frame=frame;T.watch=watch;requestAnimationFrame(function f(t){const ms=t-l,dt=Math.min(.05,ms/1000||0);l=t;if(!T.hold&&!paused){frame(dt);if($('ov').hidden&&!document.hidden)watch(ms)}requestAnimationFrame(f)})}
 
 /* ---------- customers ---------- */
 function face(x,w,mood,t){/* 100 x 100 box, feet at the bottom edge */x.save();x.lineCap=x.lineJoin='round';const blink=(t%3.4)<.12;
