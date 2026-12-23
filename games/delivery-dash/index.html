@@ -2027,7 +2027,8 @@ function surfaceAt(W, x, y, hintFi, out) {
 }
 
 // ----- ground chunks -----
-function renderChunk(W, cx, cy) {
+// a generator: it stops every few rows, so the ground ahead can be painted a little per frame instead of in one long hitch
+function* paintChunk(W, cx, cy) {
   const S = CS + 2, x0 = cx * CS - 1, y0 = cy * CS - 1;
   const cv = makeCanvas(S, S), ctx = cv.getContext('2d');
   const img = ctx.createImageData(S, S), data = img.data;
@@ -2052,6 +2053,7 @@ function renderChunk(W, cx, cy) {
   const jumps = tr.marks.filter(m => m.t === 'jump').map(m => m.i);
   const iceC = ROADS.ice.c;
   for (let py = 0; py < S; py++) {
+    if ((py & 3) === 0) yield;
     const wy = y0 + py, gyf = py / G, gy = gyf | 0, fy = gyf - gy;
     for (let px = 0; px < S; px++) {
       const wx = x0 + px, gxf = px / G, gx = gxf | 0, fx = gxf - gx;
@@ -2224,8 +2226,35 @@ const chunkKey = (cx, cy) => (cx + 4096) * 8192 + (cy + 4096);
 function getChunk(W, cx, cy, make) {
   const k = chunkKey(cx, cy);
   let ch = W.chunks.get(k);
-  if (!ch && make) { ch = renderChunk(W, cx, cy); W.chunks.set(k, ch); }
+  if (!ch && make) {
+    const job = chunkJob && chunkJob.W === W && chunkJob.k === k ? chunkJob.it : paintChunk(W, cx, cy); // finish a half-painted one
+    if (chunkJob && chunkJob.it === job) chunkJob = null;
+    let st = job.next(); while (!st.done) st = job.next();
+    ch = st.value; W.chunks.set(k, ch);
+  }
   return ch;
+}
+// Paint ground the player is about to see: first the ring just outside the picture, then the road ahead.
+let chunkJob = null;
+function nextChunk(W, run) {
+  const seen = (x, y) => { const cx = Math.floor(x / CS), cy = Math.floor(y / CS); return W.chunks.has(chunkKey(cx, cy)) ? null : [cx, cy]; };
+  const reach = Math.hypot(V.W, V.H / SQ) / 2 + CS * 0.6, car = run.car, tr = W.track;
+  for (let a = 0; a < 20; a++) { const t = a / 20 * TAU, hit = seen(cam.x + car.vx * 0.5 + Math.cos(t) * reach, cam.y + car.vy * 0.5 + Math.sin(t) * reach); if (hit) return hit; }
+  // about four seconds of road at speed, across the width of the picture
+  const i0 = Math.max(0, Math.round(car.fi)), far = Math.min(tr.n - 1, i0 + Math.round((reach + 260 + car.speed * 2) / STEP)), wide = Math.ceil(reach / CS);
+  for (let i = i0; i <= far; i += 12) for (let o = 0; o <= wide; o++) for (const sd of o ? [-1, 1] : [1]) {
+    const hit = seen(tr.x[i] - Math.sin(tr.a[i]) * o * CS * sd, tr.y[i] + Math.cos(tr.a[i]) * o * CS * sd); if (hit) return hit;
+  }
+  return null;
+}
+function paintAhead(W, run, ms) {
+  const t0 = performance.now();
+  if (chunkJob && chunkJob.W !== W) chunkJob = null;
+  do {
+    if (!chunkJob) { const c = nextChunk(W, run); if (!c) return; chunkJob = { W, k: chunkKey(c[0], c[1]), it: paintChunk(W, c[0], c[1]) }; }
+    const st = chunkJob.it.next();
+    if (st.done) { st.value.used = V.frame; W.chunks.set(chunkJob.k, st.value); chunkJob = null; }
+  } while (performance.now() - t0 < ms);
 }
 // paint a mark on the ground (skid marks, ruts)
 function stampGround(W, x, y, size, css) {
@@ -2761,9 +2790,9 @@ function makeRun(W, carId, paint, mode) {
   placeCar(W, run.car, W.track.startI - 9);
   return run;
 }
-function resetCar(run, penalty) {
+function resetCar(run, penalty, ahead = 0) {
   const tr = run.W.track, car = run.car;
-  let fi = clamp(car.fi - 3, tr.startI - 9, tr.finishI + 60);
+  let fi = clamp(car.fi - 3 + ahead, tr.startI - 9, tr.finishI + 60);
   // do not put the car in a ford or on a crest
   placeCar(run.W, car, fi);
   run.resets++;
@@ -2805,6 +2834,13 @@ function stepRun(run, inp, fx) {
     const head = angDiff(car.a, tr.a[clamp(car.fi | 0, 0, tr.n - 1)]);
     if (Math.abs(head) > 2.0 && car.vf > 30) run.wrongT += dt; else run.wrongT = 0;
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
+  }
+  // wedged: gas or reverse held for two seconds without getting anywhere puts the car back on the road, no penalty
+  if (run.state !== 'run' || inp.hb || Math.max(inp.thr, inp.brk) < 0.3) run.wedgeT = 0;
+  else if (run.wedgeX == null || Math.hypot(car.x - run.wedgeX, car.y - run.wedgeY) > 14) { run.wedgeX = car.x; run.wedgeY = car.y; run.wedgeT = 0; }
+  else if ((run.wedgeT = (run.wedgeT || 0) + dt) > (run.tick - (run.freedAt || -9999) < 600 ? 1.2 : 2)) {
+    run.again = run.tick - (run.freedAt || -9999) < 600 ? Math.min(4, (run.again || 0) + 1) : 0; run.freedAt = run.tick; run.wedgeT = 0; run.wedgeX = null; run.freed = (run.freed || 0) + 1; if (fx) fx.msg('Back on the road');
+    resetCar(run, 0, run.again * 3); // stuck again straight away: a little further along each time
   }
   // rescue
   if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
@@ -4330,6 +4366,7 @@ function frame(now) {
   // a slow phone drops the shadow pass by itself
   if (G.state === 'race' && V.quality > 0) { G.slowT = G.fps < 38 ? (G.slowT || 0) + dt : 0; if (G.slowT > 4) { V.quality = 0; G.slowT = 0; } }
   renderFrame(G, dt);
+  if (G.state === 'race' || G.state === 'attract') paintAhead(G.W, G.run, G.fps < 45 ? 2 : 3);
   if (hasUI) UI.hud(G, dt);
 }
 
@@ -4362,7 +4399,7 @@ window.__dbg = {
     return { t: run.finishT, par: PARS[stageId], ratio: +(run.finishT / PARS[stageId]).toFixed(2), hits: run.hits, resets: run.resets, done: run.state === 'done' };
   },
   botTime, botDrive, stepRun, STAGES, CARS, cam, V,
-  prof: { render: () => renderFrame(G, 0.016), step: () => { for (let i = 0; i < 2; i++) stepRun(G.run, G.input, FX); }, hud: () => UI.hud(G, 0.016) },
+  prof: { render: () => renderFrame(G, 0.016), step: () => { for (let i = 0; i < 2; i++) stepRun(G.run, G.input, FX); }, hud: () => UI.hud(G, 0.016), ahead: (ms) => paintAhead(G.W, G.run, ms) },
 };
 
 // ==== 99_gallery.js ====

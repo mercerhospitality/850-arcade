@@ -11,10 +11,30 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 
 /* ---- screen: the game draws at low resolution, then text and meters go on top at full resolution ---- */
 const SCR={VW:240,VH:260,W:390,H:430,s:1.6,low:mk(8,8),onsize:null};
-function sizeScreen(minW,minH,maxH){const c=$('c'),r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);if(!r.width||!r.height)return;
-  let s=Math.max(Math.min(r.width/minW,r.height/minH),r.height/maxH);
-  SCR.W=r.width;SCR.H=r.height;SCR.s=s;SCR.VW=Math.ceil(r.width/s);SCR.VH=Math.ceil(r.height/s);SCR.d=d;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);SCR.low.width=SCR.VW;SCR.low.height=SCR.VH;SCR.g=SCR.low.getContext('2d');SCR.g.imageSmoothingEnabled=false;SCR.x=c.getContext('2d');SCR.onsize&&SCR.onsize()}
-function blit(){const x=SCR.x;x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.drawImage(SCR.low,0,0,SCR.VW*SCR.s*SCR.d,SCR.VH*SCR.s*SCR.d);x.setTransform(SCR.d,0,0,SCR.d,0,0);return x}
+/* the low-resolution picture is its own element and the browser enlarges it, which costs almost nothing; #c on top holds only text and meters */
+SCR.low.id='lo';$('stage').prepend(SCR.low);
+function sizeScreen(minW,minH,maxH){const c=$('c'),lo=SCR.low,r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width||!r.height)return;
+  let s=Math.max(Math.min(r.width/minW,r.height/minH),r.height/maxH);const VW=Math.ceil(r.width/s),VH=Math.ceil(r.height/s),cw=Math.round(r.width*d),ch=Math.round(r.height*d);
+  SCR.W=r.width;SCR.H=r.height;SCR.s=s;SCR.VW=VW;SCR.VH=VH;if(SCR.d!==d){SCR.d=d;dropText()}
+  if(!SCR.g||lo.width!==VW||lo.height!==VH){lo.width=VW;lo.height=VH;SCR.g=lo.getContext('2d',{alpha:false});SCR.g.imageSmoothingEnabled=false}
+  lo.style.width=VW*s+'px';lo.style.height=VH*s+'px';if(!SCR.x||c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;SCR.x=c.getContext('2d')}SCR.onsize&&SCR.onsize()}
+/* ready the text layer for a new frame */
+function blit(){const x=SCR.x;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,SCR.x.canvas.width,SCR.x.canvas.height);x.setTransform(SCR.d,0,0,SCR.d,0,0);return x}
+/* time since the last frame, with the timer's jitter ironed out so motion stays even */
+const CLOCK={last:0,avg:1/60};
+function frameTime(now){let dt=(now-CLOCK.last)/1000;CLOCK.last=now;if(!(dt>0&&dt<.25))return 1/60;const A=CLOCK.avg;if(Math.abs(dt-A)<A*.3){CLOCK.avg=A+(dt-A)*.06;dt=CLOCK.avg;for(const hz of[60,120,90])if(Math.abs(dt*hz-1)<.03)dt=1/hz}else CLOCK.avg=A+(dt-A)*.12;return Math.min(.05,dt)}
+/* drawing sprites ahead of time, a few milliseconds per frame, so nothing is drawn for the first time mid-fight */
+const WARM=[];let warmId=0;
+function warmUp(jobs,fresh){if(fresh)WARM.length=0;WARM.push(...jobs);if(!warmId)warmId=setTimeout(warmTick,30)}
+function warmTick(){const t=performance.now();while(WARM.length&&performance.now()-t<3)WARM.shift()();warmId=WARM.length?setTimeout(warmTick,12):0}
+/* shared scratch canvases: art is drawn large here, then shrunk and hardened. Kept in ordinary memory because the result is read back */
+const SCRA=[null,null];
+function scratch(i,w,h){let c=SCRA[i];if(!c||c.width<w||c.height<h){c=SCRA[i]=mk(Math.max(w,c?c.width:0),Math.max(h,c?c.height:0));c.x=c.getContext('2d',{willReadFrequently:true})}const x=c.x;x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);return x}
+/* shrink a scratch drawing (sw by sh) without smoothing and harden its edge. With trim, empty margins are cut and ox, oy say by how much */
+function crisp(src,w,h,sw,sh,trim){const x=scratch(1,w,h);x.imageSmoothingEnabled=false;x.drawImage(src,0,0,sw||src.width,sh||src.height,0,0,w,h);const d=x.getImageData(0,0,w,h),a=d.data;x.restore();let x0=0,y0=0,x1=w-1,y1=h-1;
+  for(let i=3;i<a.length;i+=4)a[i]=a[i]>110?255:0;
+  if(trim){x0=w;y0=h;x1=y1=-1;for(let y=0,i=3;y<h;y++)for(let q=0;q<w;q++,i+=4)if(a[i]){if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)x0=y0=x1=y1=0}
+  const c=mk(x1-x0+1,y1-y0+1);c.getContext('2d').putImageData(d,-x0,-y0);c.ox=x0;c.oy=y0;return c}
 
 /* ---- sound ---- */
 let AC=null,BUS=null,MBUS=null,NOISE=null,muted=!!store('mute');
@@ -84,5 +104,14 @@ function burst(x,y,cols,n,v,g){if(RM)n=Math.min(n,4);for(let i=0;i<n;i++){const 
 function stepParts(dt){for(let i=PT.length;i--;){const p=PT[i];p.l-=dt;if(p.l<=0){PT.splice(i,1);continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}for(let i=FL.length;i--;){const f=FL[i];f.t-=dt;f.y-=dt*(f.v==null?26:f.v);if(f.t<=0)FL.splice(i,1)}}
 function drawParts(g,cx){for(const p of PT){g.fillStyle=p.c;g.fillRect(p.x-cx|0,p.y|0,p.s,p.s)}}
 function float(x,y,s,c,z,t){FL.push({x,y,s,c:c||'#ffd23f',z:z||16,t:t||.8})}
-function word(x,s,px,py,size,col,al,w){x.font=`400 ${size}px Bungee,Rubik,sans-serif`;x.textAlign=al||'center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=w||Math.max(3,size*.2);x.strokeStyle='#16121e';x.strokeText(s,px,py);x.fillStyle=col||'#fff';x.fillText(s,px,py)}
+const TXT=new Map();function dropText(){for(const e of TXT.values())if(e.c)e.c.width=0;TXT.clear()}
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',dropText);
+/* outlined words. A word seen twice is kept as a picture, because outlining text is slow */
+function rawWord(x,s,px,py,size,col,al,w){x.font=`400 ${size}px Bungee,Rubik,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineJoin='round';x.lineWidth=w;x.strokeStyle='#16121e';x.strokeText(s,px,py);x.fillStyle=col;x.fillText(s,px,py)}
+function word(x,s,px,py,size,col,al,w){s=String(s);col=col||'#fff';al=al||'center';w=w||Math.max(3,size*.2);if(x!==SCR.x)return rawWord(x,s,px,py,size,col,al,w);const k=s+'|'+size+'|'+col+'|'+w;let e=TXT.get(k);
+  if(!e){if(TXT.size>140){const[q,o]=TXT.entries().next().value;if(o.c)o.c.width=0;TXT.delete(q)}TXT.set(k,{});return rawWord(x,s,px,py,size,col,al,w)}
+  if(!e.c){x.font=`400 ${size}px Bungee,Rubik,sans-serif`;const m=x.measureText(s).width,d=SCR.d,p=Math.ceil(w)+2;e.m=m;e.p=p;e.h=Math.ceil(size*1.5)+p*2;e.w=Math.ceil(m)+p*2;e.c=mk(Math.ceil(e.w*d),Math.ceil(e.h*d));const g=e.c.getContext('2d');g.scale(d,d);rawWord(g,s,p,e.h/2,size,col,'left',w)}else{TXT.delete(k);TXT.set(k,e)}
+  const d=SCR.d,X=px-e.p-(al==='center'?e.m/2:al==='right'?e.m:0);x.drawImage(e.c,Math.round(X*d)/d,Math.round((py-e.h/2)*d)/d,e.c.width/d,e.c.height/d)}
+/* 1,234 without the slow built-in formatter */
+const commas=n=>{const s=String(Math.round(n));return s.length<4?s:s.replace(/\B(?=(\d{3})+$)/g,',')};
 function drawFloats(x,cx){for(const f of FL){x.globalAlpha=Math.min(1,f.t*4);word(x,f.s,clamp((f.x-cx)*SCR.s,40,SCR.W-40),f.y*SCR.s,f.z,f.c)}x.globalAlpha=1}

@@ -77,7 +77,18 @@ function drawDare() {
 }
 
 /* ---- The header keeps beach time: day, sunset or night ---- */
-function drawSky() { const h = new Date().getHours(); $('hero').dataset.sky = h >= 6 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night'; }
+const RAYS = { day: ['#0e7480', '#16909a'], sunset: ['#c9503f', '#e8734a'], night: ['#122b4a', '#1a3a60'] };
+function drawSky() {
+  const h = new Date().getHours(), sky = h >= 6 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night';
+  if ($('hero').dataset.sky === sky) return;
+  $('hero').dataset.sky = sky;
+  const g = document.querySelector('.rays').getContext('2d'), r = 600;
+  g.fillStyle = RAYS[sky][0]; g.fillRect(0, 0, 2 * r, 2 * r); g.fillStyle = RAYS[sky][1]; g.beginPath();
+  for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 - Math.PI / 2; g.moveTo(r, r); g.arc(r, r, r * 1.5, a, a + Math.PI / 24); }
+  g.fill();
+}
+// Nothing in the banner moves while it is scrolled out of view.
+if (window.IntersectionObserver) new IntersectionObserver(e => $('hero').classList.toggle('still', !e[e.length - 1].isIntersecting)).observe($('hero'));
 
 /* ---- Game cards ---- */
 const SECTIONS = [

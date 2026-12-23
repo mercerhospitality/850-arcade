@@ -54,10 +54,7 @@ const PROP={
  trap(x){bx(x,-11,-9,22,18,OL);bx(x,-10,-8,20,16,'#c7a56a');x.strokeStyle='#5a4322';x.lineWidth=1.4;for(let i=-8;i<=8;i+=4){x.beginPath();x.moveTo(i,-8);x.lineTo(i,8);x.moveTo(-10,i);x.lineTo(10,i);x.stroke()}}
 };
 const PC={};/* prop sprites by kind and 16 angles */
-function prop(kind,ang){const i=((Math.round(ang/22.5)%16)+16)%16,k=kind+i;if(PC[k])return PC[k];const b=mk(128*SS/2,128*SS/2),x=b.getContext('2d');x.scale(SS/2,SS/2);x.translate(64,64);x.rotate(i*22.5*D2);PROP[kind](x);return PC[k]=crisp(b,128,128)}
-/* shrink without smoothing and harden the edge, so everything reads as pixel art */
-function crisp(src,w,h){const c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>110?255:0;x.putImageData(d,0,0);return c}
-
+function prop(kind,ang){const i=((Math.round(ang/22.5)%16)+16)%16,k=kind+i;if(PC[k])return PC[k];const x=scratch(0,256,256);x.scale(2,2);x.translate(64,64);x.rotate(i*22.5*D2);PROP[kind](x);x.restore();return PC[k]=crisp(x.canvas,128,128,256,256)}
 function drawTorso(x,c,L){const b=c.b||1,sw=8.6*b,ww=(c.fem?5.6:7)*b,T=c.top||{},col=T.c||c.skin,path=()=>{x.beginPath();x.moveTo(-ww,1);x.quadraticCurveTo(-ww-1,-L*.5,-sw,-L+3);x.quadraticCurveTo(-sw+1,-L-2,0,-L-2.5);x.quadraticCurveTo(sw,-L-2,sw,-L+4);if(c.belly)x.bezierCurveTo(sw+c.belly*.6,-L*.62,ww+c.belly*1.3,-L*.12,ww-1,2);else if(c.fem)x.bezierCurveTo(sw+4.4,-L*.72,sw+1.5,-L*.5,ww-1,1);else x.quadraticCurveTo(sw+.6,-L*.5,ww,1);x.closePath()};
   path();x.lineWidth=2;x.strokeStyle=OL;x.lineJoin='round';x.stroke();x.save();path();x.clip();x.fillStyle=col;x.fillRect(-30,-50,70,60);
   const skin=c.skin,k=T.k;
@@ -115,7 +112,7 @@ function hat(x,c,ox,oy){const H=c.hat,a=H.c||'#fff',b=H.c2||shade(a.length===7?a
   if(H.k==='shade'){poly(x,[[-9.4,1],[-9,-5],[-4,-9],[4,-9],[8.6,-4],[9,0]],a,1);poly(x,[[4,-1],[15,0],[15,2],[4,2]],a,1);poly(x,[[-9,-1],[-14,12],[-5,13],[-4,-1]],a,1)}
   x.restore()}
 /* one pose of one person */
-function render(c,pn,held,white){const P=POSE[pn],b=mk(FW*SS,FH*SS),x=b.getContext('2d');x.scale(SS,SS);const T=c.t||1,LL=19*T,AL=13.4*T,L=25*T,bl=c.b||1,lw=(c.fem?6.2:7.4)*(.75+bl*.25),aw=(c.fem?4.8:6)*(.7+bl*.3)*(c.arm||1);
+function render(c,pn,held){const P=POSE[pn],x=scratch(0,FW*SS,FH*SS);x.scale(SS,SS);const T=c.t||1,LL=19*T,AL=13.4*T,L=25*T,bl=c.b||1,lw=(c.fem?6.2:7.4)*(.75+bl*.25),aw=(c.fem?4.8:6)*(.7+bl*.3)*(c.arm||1);
   let hy=0;/* put the lower foot on the ground */const legEnd=(q)=>{const a=vec(q[0],LL),d=vec(q[1],LL);return[a[0]+d[0],a[1]+d[1]]};const air=pn==='jump'||pn==='jkick';
   hy=P.rot?-(LL*2)*.0-14+(P.hy>20?6:-20):-(air?LL*1.9:Math.max(legEnd(P.ln)[1],legEnd(P.lf)[1]))-3;
   x.translate(FX+(P.hx||0),FY+hy+(P.rot?0:0));if(P.rot)x.rotate(P.rot*D2);
@@ -138,10 +135,12 @@ function render(c,pn,held,white){const P=POSE[pn],b=mk(FW*SS,FH*SS),x=b.getConte
   x.save();x.rotate(lean*D2);drawTorso(x,c,L);x.restore();
   /* neck and head */x.save();x.translate(top[0],top[1]);x.rotate((lean*.45+(P.h||0))*D2);line(x,[[0,0],[1,-4]],7*(.8+bl*.2),OL);line(x,[[0,1],[1,-4]],5.4*(.8+bl*.2),shade(c.skin,-.14));x.translate(1.2,-5.6);const hs=c.hs||1.06;x.scale(hs,hs);drawHead(x,c,P.ouch);x.restore();
   arm(P.an,top[0]-4.4*bl,top[1]+5,0);
-  const o=crisp(b,FW,FH);if(white){const g=o.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle=white;g.fillRect(0,0,FW,FH)}return o}
+  x.restore();return crisp(x.canvas,FW,FH,FW*SS,FH*SS,1)}
+/* one flat colour in the shape of a sprite, for hit flashes */
+function tint(s,col){const o=mk(s.width,s.height),g=o.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,s.width,s.height);o.ox=s.ox;o.oy=s.oy;return o}
 const MD={};function mixDark(h){if(MD[h])return MD[h];const n=parseInt(h.slice(1),16),f=(v,t)=>Math.round(v*.74+t*.08).toString(16).padStart(2,'0');return MD[h]='#'+f(n>>16,40)+f(n>>8&255,20)+f(n&255,90)}
 const FC=new Map();
-function sprite(c,pose,held,white){let m=FC.get(c);if(!m)FC.set(c,m={});const k=pose+'|'+(held||'')+(white||'');return m[k]||(m[k]=render(c,pose,held,white))}
-function putSprite(g,c,pose,held,x,y,dir,white,sc){const s=sprite(c,pose,held,white),k=sc||1;x=Math.round(x);y=Math.round(y);if(dir<0){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(s,-FX*k,-FY*k,FW*k,FH*k);g.restore()}else g.drawImage(s,x-FX*k|0,y-FY*k|0,FW*k,FH*k)}
+function sprite(c,pose,held,white){let m=FC.get(c);if(!m)FC.set(c,m={});const k=pose+'|'+(held||'')+(white||'');return m[k]||(m[k]=white?tint(sprite(c,pose,held),white):render(c,pose,held))}
+function putSprite(g,c,pose,held,x,y,dir,white,sc){const s=sprite(c,pose,held,white),k=sc||1,ox=(s.ox-FX)*k,oy=(s.oy-FY)*k;x=Math.round(x);y=Math.round(y);if(dir<0){g.save();g.translate(x,y);g.scale(-1,1);g.drawImage(s,ox,oy,s.width*k,s.height*k);g.restore()}else g.drawImage(s,x+ox|0,y+oy|0,s.width*k,s.height*k)}
 /* bounding strip above the hips, for portraits */
-function portrait(g,c,x,y,w,h){const s=sprite(c,'idle0',null),T=c.t||1,cy=FY-(38*T+3+25*T+11);g.imageSmoothingEnabled=false;g.drawImage(s,FX-13+(c.head==='gator'?6:0),cy-14,30,30*h/w,x,y,w,h)}
+function portrait(g,c,x,y,w,h){const s=sprite(c,'idle0',null),T=c.t||1,cy=FY-(38*T+3+25*T+11);g.imageSmoothingEnabled=false;g.drawImage(s,FX-13+(c.head==='gator'?6:0)-s.ox,cy-14-s.oy,30,30*h/w,x,y,w,h)}

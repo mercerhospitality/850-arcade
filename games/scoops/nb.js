@@ -47,10 +47,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if
 
 /* ---------- canvas helpers ---------- */
 /* QCAP drops once if the phone can't keep up */
-let QCAP=2.5;
+let QCAP=2;
 function fit(c){const r=c.getBoundingClientRect(),d=Math.min(QCAP,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width||1,H:r.height||1,d}}
 const layer=(w,h,d,draw)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*d));c.height=Math.max(1,Math.ceil(h*d));const x=c.getContext('2d');x.scale(d,d);draw(x,w,h);return c};
 function grad(x,x0,y0,x1,y1,...cs){const g=x.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g}
+/* scenery that never moves gets its own canvas behind the game, so it isn't redrawn every frame */
+function backdrop(c){const b=document.createElement('canvas');b.setAttribute('aria-hidden','true');c.before(b);return im=>{b.width=im.width;b.height=im.height;b.getContext('2d').drawImage(im,0,0)}}
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
 const P=[],FL=[];
 function burst(px,py,cols,n,spd,g){if(RM)n=Math.min(n,5);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=spd*(.3+Math.random());P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.4,l:1,c:cols[i%cols.length],s:3+Math.random()*5,r:a,g:g==null?600:g})}}
@@ -63,7 +65,8 @@ function confetti(){if(RM)return;const cv=document.createElement('canvas');cv.st
 
 /* ---------- page chrome ---------- */
 const NAME=()=>SHOP;
-function stat(id,v){const e=$(id),s=String(v);if(e.textContent!==s){e.textContent=s;return true}return false}
+const NF=new Intl.NumberFormat(),num=n=>NF.format(n),SV={};
+function stat(id,v){if(SV[id]===v)return false;SV[id]=v;$(id).textContent=v;return true}
 function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const hide=()=>{$('ov').hidden=true};
 function gameOver(title,text,score){Mus.stop();const old=best(0),b=best(score),rec=score>old&&score>0;$('ovT').textContent=title;$('ovP').textContent=text+(rec?' That is a new best!':' Best so far: '+b.toLocaleString()+'.');const h=document.querySelector('.how');if(h)h.remove();let g=$('ovS');if(!g){g=document.createElement('div');g.id='ovS';g.className='big';$('ovP').before(g)}g.textContent=score.toLocaleString();$('go').textContent='Play again';$('ov').hidden=false;if(rec){confetti();Snd.chime()}else Snd.sad();
@@ -75,7 +78,7 @@ function gameOver(title,text,score){Mus.stop();const old=best(0),b=best(score),r
  for(const e of['pointerdown','pointerup','touchend','click'])addEventListener(e,()=>{if(!paused)Snd.on()},true);addEventListener('keydown',()=>Snd.on(),true)}
 /* fixed cap on frame time; T.tick lets tests step the clock */
 function run(frame,refit){let l=0,n=0,sum=0,was=0,q=0;/* q: 0 watching, 1 tried a softer picture, 2 settled */
- const watch=ms=>{if(q>1||ms>200||!refit)return;sum+=ms;if(++n<90)return;const a=sum/n;n=sum=0;if(!q){if(a>24){was=a;q=1;QCAP=1.4;refit()}}else{q=2;if(a>was*.88){QCAP=2.5;refit()}}};
+ const watch=ms=>{if(q>1||ms>200||!refit)return;sum+=ms;if(++n<90)return;const a=sum/n;n=sum=0;if(!q){if(a>24){was=a;q=1;QCAP=1.4;refit()}}else{q=2;if(a>was*.88){QCAP=2;refit()}}};
  const T=window.T=window.T||{};T.frame=frame;requestAnimationFrame(function f(t){const ms=t-l,dt=Math.min(.05,ms/1000||0);l=t;if(!T.hold&&!paused){frame(dt);if($('ov').hidden&&!document.hidden)watch(ms)}requestAnimationFrame(f)})}
 
 /* ---------- customers ---------- */
