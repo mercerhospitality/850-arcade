@@ -14,8 +14,9 @@
 <link rel="stylesheet" href="arcade.css">
 </head>
 <body>
-<header class="hero">
+<header class="hero" id="hero">
   <div class="rays"></div><div class="dots"></div><div class="stripes"></div>
+  <div class="sea" aria-hidden="true"><svg class="boat" viewBox="0 0 120 70" width="120" height="70"><path d="M58 6v38M58 10l34 30M58 10 26 40" stroke="#f6e3a8" stroke-width="2.5" fill="none"/><path d="M34 26h22v20H34z" fill="#f7fbf6"/><path d="M38 30h6v7h-6zM47 30h6v7h-6z" fill="#0a3a44"/><path d="M8 44h104l-12 20H20z" fill="#e4492b"/><path d="M8 44h104l-3 5H11z" fill="#f6e3a8"/></svg><i class="wave w1"></i><i class="wave w2"></i></div>
   <div class="tools"><button class="pill" id="music" type="button" aria-pressed="true">Music on</button></div>
   <div>
     <span class="beta">Beta</span>
@@ -26,9 +27,11 @@
   <button id="emb" type="button" aria-label="Open a random game"><img src="emblem.svg" alt="" width="460" height="440"></button>
 </header>
 <main class="wrap">
+  <a class="dare" id="dare" href="#games"><img id="dareimg" alt="" width="800" height="450"><span class="txt"><small id="darek">Today's dare</small><b id="dareh"></b><span id="darep"></span></span><span class="play" id="dareb">Go</span></a>
   <section class="fame" aria-labelledby="fameh">
     <div class="head"><h2 id="fameh">Hall of Fame</h2><button class="btn" id="rename" type="button" hidden>Change name</button></div>
     <form id="sign" hidden><label for="who"><span id="signmsg"></span><input id="who" maxlength="16" autocomplete="nickname" placeholder="Your name or initials"></label><button class="btn pri" type="submit">Hang it up</button></form>
+    <div class="rankbar"><b id="rank"></b><span id="ranknext"></span><div class="pips" id="pips" aria-hidden="true"></div></div>
     <p id="famemsg" role="status"></p>
     <ol id="board"></ol>
   </section>

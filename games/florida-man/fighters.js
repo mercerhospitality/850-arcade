@@ -14,9 +14,12 @@ const POSE={
  fall:{l:-8,hx:14,rot:-62,hy:-14,h:-10,an:[120,150],af:[70,100],ln:[28,-10],lf:[56,20],w:160,ouch:1},down:{l:0,hx:34,rot:-90,hy:31,h:-6,an:[150,166],af:[30,60],ln:[6,-14],lf:[14,4],w:160,ouch:1},
  up:{l:44,hy:17,an:[40,20],af:[60,40],ln:[34,-74],lf:[84,-4],w:70},
  roar:{l:-10,h:-14,an:[128,168],af:[112,160],ln:[-22,-24],lf:[26,6],w:170,ouch:1},win0:{l:-4,an:[150,178],af:[-24,52],ln:[-12,-12],lf:[12,6],w:178},win1:{l:-6,hy:-2,an:[164,190],af:[-20,58],ln:[-12,-12],lf:[12,6],w:186},
+ grab:{l:14,hx:3,an:[62,98],af:[70,104],ln:[-24,-28],lf:[30,6],w:100},knee:{l:4,hx:4,an:[62,104],af:[70,108],ln:[96,-6],lf:[-8,-10],w:100},block:{l:-6,hy:3,an:[34,150],af:[52,160],ln:[-26,-34],lf:[34,2],w:165},
  dash:{l:34,hx:6,an:[-50,-10],af:[70,90],ln:[-48,-70],lf:[60,0],w:80}
 };
 for(let i=0;i<8;i++){const p=i/8*6.283,s=Math.sin(p),c=Math.cos(p);POSE['walk'+i]={l:7,hy:Math.abs(c)*-1.6,an:[-s*24+8,70-s*18],af:[s*24+16,84+s*18],ln:[s*30,s*30-Math.max(0,c)*46-4],lf:[-s*30,-s*30-Math.max(0,-c)*46-4],w:130}}
+
+for(let i=0;i<6;i++){const p=i/6*6.283,s=Math.sin(p),c=Math.cos(p);POSE['run'+i]={l:22,hx:2,an:[-s*52,80-s*40],af:[s*52+6,96+s*34],ln:[s*50+8,s*46-Math.max(0,c)*78-6],lf:[-s*50+8,-s*46-Math.max(0,-c)*78-6],w:120}}
 
 function line(x,pts,w,col){x.lineCap=x.lineJoin='round';x.lineWidth=w;x.strokeStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}
 function shadeLine(x,pts,w,col){line(x,pts,w,shade(col,-.24));line(x,pts.map(p=>[p[0]+w*.13,p[1]-w*.12]),w*.68,col);line(x,pts.map(p=>[p[0]+w*.24,p[1]-w*.22]),w*.2,shade(col,.28))}

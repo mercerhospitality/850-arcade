@@ -27,7 +27,7 @@ const Snd={ac:null,muted:Store.get('850.mute')==='1',
   sad(){[392,349,294].forEach((f,i)=>this.tone(f,.3,{vol:.1,at:this.ac&&this.ac.currentTime+i*.15}))}};
 /* small step sequencer. song={bpm,swing,bars:[{ch:[midi...],bass:'x..x....',lead:[..16 or null]}],voice,drums:{k,s,h}} */
 /* TRACK in config.js names an mp3 to play instead of the built-in tune; set it to '' for the tune */
-const Mus={id:0,play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const a=this.a=this.a||new Audio(TRACK);a.loop=true;a.volume=.42;a.muted=Snd.muted;a.currentTime=0;a.play().catch(()=>{});return}let st=0,t=Snd.ac.currentTime+.1;const F=n=>440*2**((n-69)/12),bus=Snd.mus;this.rate=1;
+const Mus={id:0,play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const a=this.a=this.a||new Audio(TRACK);a.loop=true;a.volume=.42;a.muted=Snd.muted;a.currentTime=0;a.playbackRate=1;a.play().catch(()=>{});return}let st=0,t=Snd.ac.currentTime+.1;const F=n=>440*2**((n-69)/12),bus=Snd.mus;this.rate=1;
     const tick=()=>{if(Snd.ac.state!=='running'){t=Snd.ac.currentTime+.1;return}while(t<Snd.ac.currentTime+.25){const s16=60/(song.bpm*this.rate)/4,i=st%16,b=song.bars[(st>>4)%song.bars.length],at=t+(i%2?s16*(song.swing||0):0);
         const hit=(p)=>p&&p[i%p.length]!=='.';
         if(hit(song.k)){Snd.tone(120,.13,{type:'sine',to:45,vol:.3,at,bus})}if(hit(song.s))Snd.noise(.1,{f:1900,vol:.1,at,bus});if(hit(song.h))Snd.noise(.035,{f:7500,type:'highpass',vol:.045,at,bus});
@@ -35,7 +35,7 @@ const Mus={id:0,play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const 
         if(hit(song.chop))b.ch.forEach(n=>Snd.tone(F(n+12),s16*(song.len||1.3),{type:song.pad||'triangle',vol:.045,at,bus}));
         const n=b.lead&&b.lead[i];if(n){Snd.tone(F(n),s16*(song.ll||3),{type:song.lv||'sine',vol:.1,at,bus});if(song.pan)Snd.tone(F(n)*2.01,s16*2,{type:'sine',vol:.035,at,bus})}
         t+=s16;st++}};
-    tick();this.id=setInterval(tick,90)},stop(){clearInterval(this.id);this.id=0;if(this.a)this.a.pause()}};
+    tick();this.id=setInterval(tick,90)},speed(r){this.rate=r;if(this.a)this.a.playbackRate=r},stop(){clearInterval(this.id);this.id=0;if(this.a)this.a.pause()}};
 document.addEventListener('visibilitychange',()=>{if(Snd.ac){document.hidden?Snd.ac.suspend():Snd.ac.resume();if(Mus.a){if(document.hidden){Mus.was=!Mus.a.paused;Mus.a.pause()}else if(Mus.was)Mus.a.play().catch(()=>{})}}});
 
 /* ---------- canvas helpers ---------- */

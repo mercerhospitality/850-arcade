@@ -46,3 +46,4 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset
 @media(hover:hover) and (pointer:fine){#pad{display:none!important}}
 body.menu #pad{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stick .row{flex-wrap:nowrap}.stick .btn{flex:1;max-width:260px;padding:8px 10px;font-size:15px}

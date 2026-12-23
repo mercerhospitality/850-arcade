@@ -44,6 +44,41 @@ $('rename').onclick = () => {
   $('famemsg').textContent = 'Next new best will ask for a name.';
 };
 
+/* ---- Local rank: how many of the games have a score on this device ---- */
+const RANKS = [[0, 'Tourist'], [2, 'Snowbird'], [4, 'Weekend Local'], [6, 'Local'], [8, 'Old Salt'], [Infinity, 'Legend of the 850']];
+function drawRank() {
+  const n = GAMES.filter(g => best(g)).length, all = n > 0 && n === GAMES.length;
+  let i = 0;
+  while (i < RANKS.length - 2 && n >= RANKS[i + 1][0]) i++;
+  if (all) i = RANKS.length - 1;
+  const need = i === RANKS.length - 2 ? GAMES.length : all ? 0 : RANKS[i + 1][0];
+  $('rank').textContent = RANKS[i][1];
+  $('ranknext').textContent = all ? 'A score in every game. Nothing left to prove.' : `${n} of ${GAMES.length} games scored. ${need - n} more for ${RANKS[i + 1][1]}.`;
+  $('pips').innerHTML = GAMES.map(g => `<i class="${best(g) ? 'on' : ''}"></i>`).join('');
+}
+
+/* ---- Today's dare: the same game for everyone each day, done when the score goes up ---- */
+const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+function drawDare() {
+  if (!GAMES.length) { $('dare').hidden = true; return; }
+  const day = dayNo(), g = GAMES[(day * 4) % GAMES.length];
+  let d = {};
+  try { d = JSON.parse(get('dare', '{}')) || {}; } catch (e) { /* start over */ }
+  if (d.day !== day || d.slug !== g.slug) d = { day, slug: g.slug, from: best(g), done: false, last: d.done ? d.day : d.last, run: d.run || 0 };
+  if (!d.done && best(g) > d.from) { d.done = true; d.run = d.last === day - 1 ? d.run + 1 : 1; }
+  put('dare', JSON.stringify(d));
+  $('dare').href = link(g);
+  $('dareimg').src = 'games/' + g.slug + '/cover.jpg';
+  $('darek').textContent = d.done ? 'Dare done' + (d.run > 1 ? ', ' + d.run + ' days running' : '') : 'Today\'s dare';
+  $('dareh').textContent = g.title;
+  $('darep').textContent = d.done ? `You're at ${show(g, best(g))}. New dare tomorrow.` : d.from ? `Beat your ${show(g, d.from)}.` : 'Put a first score on the board.';
+  $('dareb').textContent = d.done ? 'Again' : 'Go';
+  $('dare').classList.toggle('done', d.done);
+}
+
+/* ---- The header keeps beach time: day, sunset or night ---- */
+function drawSky() { const h = new Date().getHours(); $('hero').dataset.sky = h >= 6 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night'; }
+
 /* ---- Game cards ---- */
 const SECTIONS = [
   ['standrews', 'St. Andrews', 'Kayaks, pub kicks, coffee and ice cream down by the marina.'],
@@ -76,7 +111,7 @@ addEventListener('click', e => { if (!e.target.closest('#music, .card, #emb')) p
 document.addEventListener('visibilitychange', () => { if (song) playSong(); });
 label();
 
-const draw = () => { drawFame(); drawGames(); };
+const draw = () => { drawSky(); drawDare(); drawFame(); drawRank(); drawGames(); };
 addEventListener('pageshow', e => { if (e.persisted) draw(); });
 draw();
 }
