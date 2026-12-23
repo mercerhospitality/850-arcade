@@ -6,6 +6,10 @@ const SONGS = {
   'florida-man': { play: ['spin-wheel', 'prep-2', 'catch'], boss: ['prep-revenge'] },
   'salty-st-andrews': { play: ['scratch-treasure', 'season-empire', 'build-destiny'], boss: ['rush-dungeon'] },
   'highway-98': { play: ['dash-quest', 'lobby-insert-slice', 'eighteen-duel'] },
+  'fry-thief': { play: ['catch', 'toss', 'lobby-select-your-slice'] },
+  'hold-my-cooler': { play: ['dough-legends', 'stack-tower', 'dash'] },
+  'gator-putt': { play: ['eighteen', 'memory-mushrooms', 'cellar-lounge'] },
+  'pier-pressure': { play: ['lobby-neon-marina', 'peel-temple', 'router-realm'] },
 };
 const me = document.currentScript, base = new URL('music/', me.src).href;
 const slug = (location.pathname.match(/games\/([^/]+)\//) || [])[1];

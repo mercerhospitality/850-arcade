@@ -21,7 +21,9 @@ let AC=null,BUS=null,MBUS=null,NOISE=null,muted=!!store('mute');
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
     const c=AC.createDynamicsCompressor();c.threshold.value=-16;c.connect(AC.destination);BUS=AC.createGain();BUS.gain.value=muted?0:.9;BUS.connect(c);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;MBUS=AC.createGain();MBUS.gain.value=.42;MBUS.connect(lp);lp.connect(BUS);
     NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  if(AC.state==='suspended')AC.resume();return AC}
+  if(AC.state!=='running'){const p=AC.resume();p&&p.catch(()=>{})}return AC}
+/* phones stop the sound after a call or an app switch, and may only restart it when a finger lifts */
+for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,()=>{if(AC&&AC.state!=='running')audio()},true);
 function tone(f0,f1,dur,type,vol,at,bus){if(!audio())return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus||BUS);o.start(t);o.stop(t+dur+.02)}
 function hiss(dur,freq,vol,at,bus,type,f1){if(!audio())return;const t=at||AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;f.type=type||'bandpass';f.frequency.setValueAtTime(freq,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(bus||BUS);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
 const SFX={

@@ -71,6 +71,46 @@ const GAMES = [
   "slug": "highway-98"
  },
  {
+  "title": "Fry Thief",
+  "place": "The beach",
+  "blurb": "You are a seagull. Swoop in, steal lunch, and splat anyone who complains.",
+  "group": "850",
+  "order": 4,
+  "scoreLabel": "Score",
+  "vibe": "all",
+  "slug": "fry-thief"
+ },
+ {
+  "title": "Hold My Cooler",
+  "place": "St. Andrews Pier",
+  "blurb": "Launch a Florida man in a lawn chair and bounce him off everything for distance.",
+  "group": "850",
+  "order": 5,
+  "scoreLabel": "Feet",
+  "vibe": "all",
+  "slug": "hold-my-cooler"
+ },
+ {
+  "title": "Gator Putt",
+  "place": "Front Beach Road",
+  "blurb": "Nine silly holes of mini golf with hungry gators. One to four players.",
+  "group": "850",
+  "order": 6,
+  "scoreLabel": "Points",
+  "vibe": "all",
+  "slug": "gator-putt"
+ },
+ {
+  "title": "Pier Pressure",
+  "place": "The pier",
+  "blurb": "Drop a line, dodge the fish on the way down, then grab them all on the way up.",
+  "group": "850",
+  "order": 7,
+  "scoreLabel": "Pounds",
+  "vibe": "all",
+  "slug": "pier-pressure"
+ },
+ {
   "title": "850 Delivery Dash",
   "place": "Back roads, Southport to the bay",
   "blurb": "Grab the order on the highway, hit the dirt and get it there hot. 21 runs, six cars.",

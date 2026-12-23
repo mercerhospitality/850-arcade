@@ -1,0 +1,9 @@
+{
+ "title": "Fry Thief",
+ "place": "The beach",
+ "blurb": "You are a seagull. Swoop in, steal lunch, and splat anyone who complains.",
+ "group": "850",
+ "order": 4,
+ "scoreLabel": "Score",
+ "vibe": "all"
+}

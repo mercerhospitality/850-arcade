@@ -1,0 +1,9 @@
+{
+ "title": "Pier Pressure",
+ "place": "The pier",
+ "blurb": "Drop a line, dodge the fish on the way down, then grab them all on the way up.",
+ "group": "850",
+ "order": 7,
+ "scoreLabel": "Pounds",
+ "vibe": "all"
+}

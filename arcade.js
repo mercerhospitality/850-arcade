@@ -45,7 +45,7 @@ $('rename').onclick = () => {
 };
 
 /* ---- Local rank: how many of the games have a score on this device ---- */
-const RANKS = [[0, 'Tourist'], [2, 'Snowbird'], [4, 'Weekend Local'], [6, 'Local'], [8, 'Old Salt'], [Infinity, 'Legend of the 850']];
+const RANKS = [[0, 'Tourist'], [2, 'Snowbird'], [5, 'Weekend Local'], [8, 'Local'], [11, 'Old Salt'], [Infinity, 'Legend of the 850']];
 function drawRank() {
   const n = GAMES.filter(g => best(g)).length, all = n > 0 && n === GAMES.length;
   let i = 0;
