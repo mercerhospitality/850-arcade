@@ -7,5 +7,6 @@
  "scoreLabel": "Tips earned",
  "money": true,
  "vibe": "all",
- "music": true
+ "music": true,
+ "pad": true
 }

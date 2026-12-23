@@ -10,6 +10,8 @@ Free games set around Panama City and St. Andrews, Florida. Sister site to the [
 | `games/<slug>/` | One folder per game: `index.html`, `cover.jpg` (4:3), `game.json` |
 | `games.js` | Game list for the home page, made by `build.py` |
 | `music.js` | Plays the songs in each game. `SONGS` sets which game gets which, including boss songs. |
+| `pad.js` | Controllers: each game's button layout, the pause screen and small fixes |
+| `gamepad.js` | Reads any USB or Bluetooth controller and has the button mapper. Shared with the Slice House Arcade, with a few fixes added here. |
 | `music/` | The songs (made in Suno) |
 | `emblem.svg`, `icons/` | The pelican |
 
@@ -17,8 +19,8 @@ Free games set around Panama City and St. Andrews, Florida. Sister site to the [
 
 1. Put the game in `games/<slug>/`. Link home with `../../index.html` and save the best score in localStorage as `850.<slug>.best`.
 2. Write `game.json`: `title`, `place`, `blurb`, `group` (`standrews` or `850`), `order`, `scoreLabel`, `vibe` (`all` or `rowdy`), and optionally `money` (shows scores with `$`), `music` (the game has its own soundtrack; a `music.mp3` in its folder says the same) or `hidden`.
-3. Pick its songs in `music.js`.
-4. Run `python3 build.py`, which also adds `music.js` to the game page. To copy in finished game folders from elsewhere first, run `python3 build.py <folder>`.
+3. Pick its songs in `music.js` and give it a button layout in `pad.js`, using the keys the game already listens to. Put `"pad": true` in `game.json` if the game reads controllers itself.
+4. Run `python3 build.py`, which also adds the music and controller scripts to the game page. To copy in finished game folders from elsewhere first, run `python3 build.py <folder>`.
 
 ## Hall of Fame
 

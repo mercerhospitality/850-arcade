@@ -4046,7 +4046,16 @@ const UI = (() => {
   function padMap(gp) {
     const s = set(), m = s.padmap && s.padmap[gp.id];
     if (m) return m;
-    return gp.mapping === 'standard' ? STD_MAP : NES_GUESS;
+    // buttons set in another 850 game's controller screen carry over
+    const b = { ...(gp.mapping === 'standard' ? STD_MAP : NES_GUESS) }, o = sharedPad(gp);
+    for (const [k, n] of [['a', 'a'], ['b', 'b'], ['ta', 'x'], ['tb', 'y'], ['se', 'select'], ['st', 'start']]) { const v = o[n] && o[n][0]; if (v && v[0] === 'b') b[k] = v[1]; }
+    return b;
+  }
+  let shPad = { id: null, m: {} };
+  function sharedPad(gp) {
+    const id = (gp.id || 'pad').replace(/\s+/g, ' ').slice(0, 80);
+    if (shPad.id !== id) { shPad = { id, m: {} }; try { shPad.m = JSON.parse(localStorage.getItem('850.padmap') || '{}')[id] || {}; } catch (e) { /* storage blocked */ } }
+    return shPad.m;
   }
   function readDpad(gp) {
     let x = 0, y = 0;
@@ -4057,6 +4066,7 @@ const UI = (() => {
       if (Math.abs(ax[0] || 0) > 0.5) x = x || sign(ax[0]); if (Math.abs(ax[1] || 0) > 0.5) y = y || sign(ax[1]);
       return { x, y, ax: Math.abs(ax[0] || 0) > 0.14 ? ax[0] : 0 };
     }
+    if (gp.buttons.length > 15) { const pb = (i) => gp.buttons[i].pressed; x = (pb(15) ? 1 : 0) - (pb(14) ? 1 : 0); y = (pb(13) ? 1 : 0) - (pb(12) ? 1 : 0); }
     // most NES pads put the D-pad on axes 0/1; some on 3/4 or a hat switch at axis 9
     for (const [i, j] of [[0, 1], [3, 4]]) { if (Math.abs(ax[i] || 0) > 0.5) x = x || sign(ax[i]); if (Math.abs(ax[j] || 0) > 0.5) y = y || sign(ax[j]); }
     const h = ax[9];

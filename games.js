@@ -120,6 +120,7 @@ const GAMES = [
   "money": true,
   "vibe": "all",
   "music": true,
+  "pad": true,
   "slug": "delivery-dash"
  },
  {

@@ -33,6 +33,17 @@ for f in (ROOT / 'games').glob('*/game.json'):
             cut = len(html)
         page.write_text(html[:cut] + TAG + '\n' + html[cut:], encoding='utf8')
 
+# Controllers: pad.js holds each game's buttons, gamepad.js reads the pad. A game with "pad": true in game.json has its own support.
+PADS = '<script src="../../pad.js"></script><script src="../../gamepad.js"></script>'
+for f in (ROOT / 'games').glob('*/game.json'):
+    page = f.parent / 'index.html'
+    html = page.read_text(encoding='utf8')
+    if PADS not in html and not json.loads(f.read_text(encoding='utf8')).get('pad'):
+        cut = html.rfind('</body>')
+        if cut < 0:
+            cut = len(html)
+        page.write_text(html[:cut] + PADS + '\n' + html[cut:], encoding='utf8')
+
 games = []
 for f in (ROOT / 'games').glob('*/game.json'):
     g = json.loads(f.read_text(encoding='utf8'))

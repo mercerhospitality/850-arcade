@@ -145,7 +145,7 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
 #ini button{padding:0 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:16px;min-height:48px}
 </style>
 <style>.toarcade{position:static;z-index:9;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(20,20,20,.72);color:#fff;font:700 14px/1 system-ui,sans-serif;text-decoration:none;pointer-events:auto}.toarcade:focus-visible{outline:3px solid #f6c343}</style>
-<div class="ov" id="titleOv">
+<div class="ov" role="dialog" id="titleOv">
   <div class="card">
     <a class="toarcade" href="../../index.html" style="margin-bottom:10px">&larr; All games</a>
     <div class="logo">
@@ -159,12 +159,12 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
     <div class="opt"><span>Time</span><div class="seg" data-k="tod"><button data-v="day">Day</button><button data-v="sunset">Sunset</button><button data-v="night">Night</button><button data-v="storm">Storm</button></div></div>
     <div class="opt"><span>Look</span><div class="seg" data-k="gfx"><button data-v="hd">HD</button><button data-v="fast">Fast</button></div></div>
     <p class="keys" id="ctlHelp">Arrows/WASD drive · Shift drift · E boost · H horn · C camera · R radio</p>
-    <button class="big" id="startB" disabled>Firing up the oven…</button>
+    <button class="big pri" id="startB" disabled>Firing up the oven…</button>
     <div class="lbh" id="lbTh">Top shifts</div>
     <ol class="lb" id="lbT"></ol>
   </div>
 </div>
-<div class="ov" id="overOv" style="display:none">
+<div class="ov" role="dialog" id="overOv" style="display:none">
   <div class="card">
     <div class="keys" id="rankH">Driver rank</div>
     <div class="rank" id="rank">C</div>
@@ -178,16 +178,16 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
     <form id="ini"><input id="iniIn" maxlength="3" autocomplete="off" aria-label="Your initials" placeholder="AAA"><button type="submit">Save</button></form>
     <div class="lbh" id="lbOh">Top shifts</div>
     <ol class="lb" id="lbO"></ol>
-    <button class="big" id="againB">Run it back</button>
+    <button class="big pri" id="againB">Run it back</button>
     <button class="alt" id="menuB">Change ride or mode</button>
   </div>
 </div>
-<div class="ov" id="pauseOv" style="display:none">
+<div class="ov" role="dialog" id="pauseOv" style="display:none">
   <div class="card">
     <div class="logo"><b>ON BREAK</b></div>
     <p>The pies are keeping warm. Mostly.</p>
     <ul class="gl" id="goalsP"></ul>
-    <button class="big" id="resumeB">Back to it</button>
+    <button class="big pri" id="resumeB">Back to it</button>
     <button class="alt" id="quitB">End shift</button>
   </div>
 </div>
@@ -777,9 +777,11 @@ function updRain(dt){const cx=camera.position.x,cy=camera.position.y,cz=camera.p
 // ================= INPUT =================
 const keys={};const tin={steer:0,joyT:0,gas:0,brk:0,drf:0,bst:0};
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'b',ShiftLeft:'h',ShiftRight:'h',KeyE:'boost',KeyH:'horn'};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(KM[e.code]){keys[KM[e.code]]=1;if(state==='play'||state==='count')e.preventDefault();}
+// two keys can do the same thing, so letting go of one keeps the other working
+const codes={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(KM[e.code]){codes[e.code]=1;keys[KM[e.code]]=1;if(state==='play'||state==='count')e.preventDefault();}
  if(e.code==='KeyC'&&state==='play')cycleCam();if(e.code==='KeyR'&&(state==='play'||state==='title'))nextStation();if(e.code==='Escape'||e.code==='KeyP'){state==='play'?pause():state==='pause'&&resume();}});
-addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0;});
+addEventListener('keyup',e=>{const k=KM[e.code];if(!k)return;codes[e.code]=0;keys[k]=Object.keys(codes).some(c=>codes[c]&&KM[c]===k)?1:0;});
 if(MOB)$('#ctlHelp').textContent='Drag left side to steer · GAS, BRAKE, DRIFT, BOOST on the right · tap the map to honk';
 {const st=$('#steer'),joy=$('#joy'),knob=$('#knob');let id=null,bx=0,by=0;
  st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);const r=st.getBoundingClientRect();bx=e.clientX;by=e.clientY;joy.style.left=(bx-r.left)+'px';joy.style.top=(by-r.top)+'px';joy.style.display='block';$('#hint').style.display='none';});
@@ -1255,5 +1257,6 @@ requestAnimationFrame(frame);
 let frames=0;setInterval(()=>{},1000);window.__sh={get heading(){return heading},gators,humps,boxes,pickup:()=>pickup(SHOPS[1]),step:(n,d=1/30)=>{for(let i=0;i<n;i++){tt+=d;update(d);}},keys,get score(){return score},get hot(){return hot},get del(){return del},end:()=>endShift(),setScore:v=>{score=v},goals:()=>goals,setWins:n=>{wins=n;rideLocks()},get evt(){return evt&&evt.n},setEvt:n=>{evt=null;evtT=0;evtBag=[EVENTS.find(e=>e.n===n)]},get path(){return pathPts},get time(){return timeLeft},get audio(){return{ac:ac&&ac.state,src:songEl&&songEl.src,playing:!!songEl&&!songEl.paused,station:STN[radio].n}},next:()=>nextStation(),get heat(){return heat},addHeat:a=>addHeat(a),get cops(){return cops.filter(c=>c.active).length},get bag(){return bag.map(o=>[o.l.dp.x,o.l.dp.z])},setTime:t=>timeLeft=t,boom:()=>{hp=1;damage(5,1,0);},get air(){return air},get by(){return body.rotation.x},get info(){return JSON.stringify(renderer.info.render)+' prog:'+renderer.info.programs.length},get frames(){return frames},get state(){return state},start,pos,vel,get hp(){return hp},setHeading:h=>heading=h,teleport:(x,z,h)=>{pos.set(x,ground(x,z),z);heading=h;vel.set(0,0,0);},nodes,edges,route,opts};
 }
 </script>
+<script src="../../pad.js"></script><script src="../../gamepad.js"></script>
 </body>
 </html>
