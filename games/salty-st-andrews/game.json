@@ -1,0 +1,9 @@
+{
+ "title": "Salty St. Andrews",
+ "place": "The old port",
+ "blurb": "Run a knife-happy crew of sailors off the docks, back when the port was rough.",
+ "group": "standrews",
+ "order": 5,
+ "scoreLabel": "Score",
+ "vibe": "rowdy"
+}

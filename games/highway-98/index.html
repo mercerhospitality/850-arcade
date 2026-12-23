@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Highway 98</title>
+<meta name="claude:search" content="A pixel-art driving game seen from behind the wheel. Weave through beach traffic across Panama City, honk slow drivers out of the way and make the beach before time runs out. Also known as a retro highway racer.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Playfair+Display:wght@900&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit850.css"><style>#pad.drive{height:104px;gap:12px;padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#pad.drive button{flex:1;border:0;border-radius:16px;font:400 20px/1 Bungee,Rubik,sans-serif;color:#0c141e;background:var(--sun);box-shadow:0 6px 0 rgba(0,0,0,.45);touch-action:none}
+#pad.drive #bk{flex:.55;background:#ff8f80}#pad.drive button.on{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.45)}#pad.drive button.wait{filter:saturate(.3) brightness(.7)}
+.pick canvas{width:min(100%,96px)}
+@media(orientation:landscape) and (max-height:560px) and (pointer:coarse){body:not(.menu){grid-template-columns:120px minmax(0,1fr) 140px}body:not(.menu) #pad.drive{display:contents}#pad.drive button{margin:auto 12px 18px;height:104px;font-size:17px}#pad.drive #bk{grid-area:2/1}#pad.drive #bh{grid-area:2/3}}
+</style></head><body>
+<header class="top"><a href="../../index.html">‹ Arcade</a><h1>Highway 98</h1><button id="snd">Sound</button></header>
+<div id="stage"><canvas id="c" aria-label="Highway 98"></canvas><div id="ov" hidden></div></div>
+<div id="pad" class="drive"><button data-b="k" id="bk">Brake</button><button data-b="p" id="bh">Honk</button></div>
+<script src="kit850.js"></script><script src="traffic.js"></script>
+<script src="../../music.js"></script>
+</body></html>

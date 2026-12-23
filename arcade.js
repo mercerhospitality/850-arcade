@@ -58,22 +58,23 @@ function drawGames() {
 }
 $('emb').onclick = () => { if (GAMES.length) location.href = link(GAMES[Math.floor(Math.random() * GAMES.length)]); };
 
-/* ---- Lobby music, off until asked for ---- */
-const SONGS = ['lobby-neon-marina', 'st-andrews-bossa', 'lobby-high-score'];
-let song = null, at = Math.floor(Math.random() * SONGS.length);
-function setMusic(on) {
-  $('music').textContent = on ? 'Music on' : 'Music off';
-  $('music').setAttribute('aria-pressed', String(on));
-  if (!on) { if (song) song.pause(); return; }
+/* ---- Lobby music: on by default, starts with the first tap, remembers Music off ---- */
+const SONGS = ['lobby-neon-marina', 'lobby-high-score', 'lobby-select-your-slice', 'st-andrews-bossa'];
+let song = null, at = Math.floor(Math.random() * SONGS.length), musicOn = get('music', 'on') !== 'off';
+function label() { $('music').textContent = musicOn ? 'Music on' : 'Music off'; $('music').setAttribute('aria-pressed', String(musicOn)); }
+function playSong() {
+  if (!musicOn || document.hidden) { if (song) song.pause(); return; }
   if (!song) {
-    song = new Audio();
+    song = new Audio('music/' + SONGS[at] + '.mp3');
     song.volume = 0.4;
-    song.onended = () => { at = (at + 1) % SONGS.length; song.src = 'music/' + SONGS[at] + '.mp3'; song.play().catch(() => setMusic(false)); };
+    song.onended = () => { at = (at + 1) % SONGS.length; song.src = 'music/' + SONGS[at] + '.mp3'; playSong(); };
   }
-  if (!song.src) song.src = 'music/' + SONGS[at] + '.mp3';
-  song.play().catch(() => setMusic(false));
+  if (song.paused) song.play().catch(() => { /* waits for the next tap */ });
 }
-$('music').onclick = () => setMusic(!song || song.paused);
+$('music').onclick = () => { musicOn = !musicOn; put('music', musicOn ? 'on' : 'off'); label(); playSong(); };
+addEventListener('click', e => { if (!e.target.closest('#music, .card, #emb')) playSong(); });
+document.addEventListener('visibilitychange', () => { if (song) playSong(); });
+label();
 
 const draw = () => { drawFame(); drawGames(); };
 addEventListener('pageshow', e => { if (e.persisted) draw(); });
