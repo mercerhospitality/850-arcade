@@ -5,6 +5,8 @@ function rng(a){a>>>=0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+/* older iPhones have no roundRect */
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h,r){r=Math.max(0,Math.min(Array.isArray(r)?r[0]:r||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(a+r,b);this.arcTo(a+w,b,a+w,b+h,r);this.arcTo(a+w,b+h,a,b+h,r);this.arcTo(a,b+h,a,b,r);this.arcTo(a,b,a+w,b,r);this.closePath()};
 let bestMem=0;
 function best(v){bestMem=Math.max(bestMem,+Store.get('850.'+SLUG+'.best')||0);if(v>bestMem){bestMem=v;Store.set('850.'+SLUG+'.best',String(v))}return bestMem}
 
@@ -13,7 +15,7 @@ const Snd={ac:null,muted:Store.get('850.mute')==='1',
   on(){if(!this.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=this.ac=new AC(),m=this.out=a.createGain(),c=a.createDynamicsCompressor();m.gain.value=this.muted?0:1;m.connect(c);c.connect(a.destination);
       this.mus=a.createGain();this.mus.gain.value=.5;this.mus.connect(m);
       const n=this.nb=a.createBuffer(1,a.sampleRate,a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-    if(this.ac.state==='suspended')this.ac.resume()},
+    if(this.ac.state!=='running'&&this.ac.state!=='closed')this.ac.resume().catch(()=>{})},
   mute(m){this.muted=m;Store.set('850.mute',m?'1':'0');if(this.out)this.out.gain.value=m?0:1;if(Mus.a)Mus.a.muted=m},
   tone(f,d,o){if(!this.ac)return;o=o||{};const a=this.ac,t=o.at||a.currentTime,s=a.createOscillator(),g=a.createGain();s.type=o.type||'triangle';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+d);
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.12,t+(o.a||.008));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o.bus||this.out);s.start(t);s.stop(t+d+.03)},
@@ -27,7 +29,9 @@ const Snd={ac:null,muted:Store.get('850.mute')==='1',
   sad(){[392,349,294].forEach((f,i)=>this.tone(f,.3,{vol:.1,at:this.ac&&this.ac.currentTime+i*.15}))}};
 /* small step sequencer. song={bpm,swing,bars:[{ch:[midi...],bass:'x..x....',lead:[..16 or null]}],voice,drums:{k,s,h}} */
 /* TRACK in config.js names an mp3 to play instead of the built-in tune; set it to '' for the tune */
-const Mus={id:0,play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const a=this.a=this.a||new Audio(TRACK);a.loop=true;a.volume=.42;a.muted=Snd.muted;a.currentTime=0;a.playbackRate=1;a.play().catch(()=>{});return}let st=0,t=Snd.ac.currentTime+.1;const F=n=>440*2**((n-69)/12),bus=Snd.mus;this.rate=1;
+const Mus={id:0,play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const a=this.a=this.a||new Audio(TRACK);a.loop=true;a.volume=.42;a.muted=Snd.muted;
+      /* iPhones ignore volume on a song, which would drown the game sounds, so turn it down through the mixer instead */
+      if(!this.via&&a.volume>.9&&location.origin!=='null'){try{const n=Snd.ac.createMediaElementSource(a),g=Snd.ac.createGain();g.gain.value=.42;n.connect(g);g.connect(Snd.out);this.via=1}catch(e){this.via=1}}a.currentTime=0;a.playbackRate=1;a.play().catch(()=>{});return}let st=0,t=Snd.ac.currentTime+.1;const F=n=>440*2**((n-69)/12),bus=Snd.mus;this.rate=1;
     const tick=()=>{if(Snd.ac.state!=='running'){t=Snd.ac.currentTime+.1;return}while(t<Snd.ac.currentTime+.25){const s16=60/(song.bpm*this.rate)/4,i=st%16,b=song.bars[(st>>4)%song.bars.length],at=t+(i%2?s16*(song.swing||0):0);
         const hit=(p)=>p&&p[i%p.length]!=='.';
         if(hit(song.k)){Snd.tone(120,.13,{type:'sine',to:45,vol:.3,at,bus})}if(hit(song.s))Snd.noise(.1,{f:1900,vol:.1,at,bus});if(hit(song.h))Snd.noise(.035,{f:7500,type:'highpass',vol:.045,at,bus});
@@ -36,10 +40,15 @@ const Mus={id:0,play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const 
         const n=b.lead&&b.lead[i];if(n){Snd.tone(F(n),s16*(song.ll||3),{type:song.lv||'sine',vol:.1,at,bus});if(song.pan)Snd.tone(F(n)*2.01,s16*2,{type:'sine',vol:.035,at,bus})}
         t+=s16;st++}};
     tick();this.id=setInterval(tick,90)},speed(r){this.rate=r;if(this.a)this.a.playbackRate=r},stop(){clearInterval(this.id);this.id=0;if(this.a)this.a.pause()}};
-document.addEventListener('visibilitychange',()=>{if(Snd.ac){document.hidden?Snd.ac.suspend():Snd.ac.resume();if(Mus.a){if(document.hidden){Mus.was=!Mus.a.paused;Mus.a.pause()}else if(Mus.was)Mus.a.play().catch(()=>{})}}});
+/* a call or a switch to another app pauses the game until the player is ready */
+let paused=false;
+function pause(){if(paused||!$('ov').hidden)return;paused=true;Mus.was=!!(Mus.a&&!Mus.a.paused);if(Mus.a)Mus.a.pause();if(Snd.ac)Snd.ac.suspend();let e=$('pz');if(!e){e=document.createElement('div');e.id='pz';e.className='overlay';e.innerHTML='<div><h2>Paused</h2><button class="btn">Keep going</button></div>';e.querySelector('button').onclick=()=>{paused=false;e.hidden=true;Snd.on();if(Mus.was)Mus.a.play().catch(()=>{})};$('ov').after(e)}e.hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(Snd.ac)Snd.ac.suspend()}else if(!paused&&Snd.ac)Snd.ac.resume().catch(()=>{})});
 
 /* ---------- canvas helpers ---------- */
-function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2.5,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width||1,H:r.height||1,d}}
+/* QCAP drops once if the phone can't keep up */
+let QCAP=2.5;
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(QCAP,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width||1,H:r.height||1,d}}
 const layer=(w,h,d,draw)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*d));c.height=Math.max(1,Math.ceil(h*d));const x=c.getContext('2d');x.scale(d,d);draw(x,w,h);return c};
 function grad(x,x0,y0,x1,y1,...cs){const g=x.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g}
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
@@ -47,7 +56,7 @@ const P=[],FL=[];
 function burst(px,py,cols,n,spd,g){if(RM)n=Math.min(n,5);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=spd*(.3+Math.random());P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.4,l:1,c:cols[i%cols.length],s:3+Math.random()*5,r:a,g:g==null?600:g})}}
 function word(px,py,s,c,size){size=size||26;/* new words push older ones out of the way */for(const f of FL)if(Math.abs(f.y-py)<size&&Math.abs(f.x-px)<120)f.y=py-size*1.05;FL.push({x:px,y:py,s,c:c||'#fff',t:1.1,z:size||26})}
 function fx(x,dt,W){for(let i=P.length-1;i>=0;i--){const p=P[i];p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*1.5;p.r+=dt*7;if(p.l<=0){P.splice(i,1);continue}x.save();x.globalAlpha=Math.min(1,p.l*2);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.7);x.restore()}
-  for(let i=FL.length-1;i>=0;i--){const f=FL[i];f.t-=dt;f.y-=dt*38;if(f.t<=0){FL.splice(i,1);continue}let k=f.t>1?1+(f.t-1)*3:1;x.save();x.globalAlpha=Math.min(1,f.t*2.5);x.font=`${f.z}px Disp,"Arial Black",sans-serif`;const mw=x.measureText(f.s).width;if(W&&mw>W-24)k*=(W-24)/mw;const w=x.measureText(f.s).width/2+8;x.translate(W?clamp(f.x,w,Math.max(w,W-w)):f.x,f.y);x.scale(k,k);x.textAlign='center';x.lineJoin='round';x.lineWidth=f.z*.24;x.strokeStyle='rgba(8,24,34,.85)';x.strokeText(f.s,0,0);x.fillStyle=f.c;x.fillText(f.s,0,0);x.restore()}}
+  for(let i=FL.length-1;i>=0;i--){const f=FL[i];f.t-=dt;f.y-=dt*38;if(f.t<=0){FL.splice(i,1);continue}let k=f.t>1?1+(f.t-1)*3:1;x.save();x.globalAlpha=Math.min(1,f.t*2.5);x.font=`${f.z}px Disp,"Arial Black",sans-serif`;const mw=x.measureText(f.s).width;if(W&&mw>W-24)k*=(W-24)/mw;const w=mw*k/2+8;x.translate(W?clamp(f.x,w,Math.max(w,W-w)):f.x,f.y);x.scale(k,k);x.textAlign='center';x.lineJoin='round';x.lineWidth=f.z*.24;x.strokeStyle='rgba(8,24,34,.85)';x.strokeText(f.s,0,0);x.fillStyle=f.c;x.fillText(f.s,0,0);x.restore()}}
 let shakeV=0;const shake=v=>{if(!RM)shakeV=Math.max(shakeV,v)};
 function doShake(x,dt){if(shakeV>.2)x.translate(rand(-shakeV,shakeV)/2,rand(-shakeV,shakeV)/2);shakeV=Math.max(0,shakeV-dt*40)}
 function confetti(){if(RM)return;const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9';document.body.appendChild(cv);const g=fit(cv),x=g.x,q=[...Array(120)].map(()=>({x:g.W/2+rand(-80,80),y:g.H*.35,vx:rand(-420,420),vy:rand(-800,-150),r:rand(0,6),c:pick(['#e8472b','#ffc23a','#28b5a8','#fff','#ff8fa8']),w:rand(6,12)}));let t=0,l=performance.now();(function f(n){const dt=Math.min(.05,(n-l)/1000);l=n;t+=dt;x.clearRect(0,0,g.W,g.H);q.forEach(p=>{p.vy+=850*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*9;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);x.restore()});if(t<2.2)requestAnimationFrame(f);else cv.remove()})(l)}
@@ -62,9 +71,12 @@ function gameOver(title,text,score){Mus.stop();const old=best(0),b=best(score),r
   $('go').disabled=true;setTimeout(()=>{$('go').disabled=false},600)}
 {const b=document.createElement('button');b.className='snd';b.id='snd';const set=()=>{b.textContent=Snd.muted?'♪ Off':'♪ On';b.setAttribute('aria-label',Snd.muted?'Turn sound on':'Turn sound off')};b.onclick=()=>{Snd.mute(!Snd.muted);set()};set();document.querySelector('.top').appendChild(b);
  for(const e of['contextmenu','gesturestart','dblclick'])document.addEventListener(e,v=>v.preventDefault());
- addEventListener('pointerdown',()=>Snd.on(),true);addEventListener('keydown',()=>Snd.on(),true)}
+ /* iPhones only allow sound to start as a finger lifts */
+ for(const e of['pointerdown','pointerup','touchend','click'])addEventListener(e,()=>{if(!paused)Snd.on()},true);addEventListener('keydown',()=>Snd.on(),true)}
 /* fixed cap on frame time; T.tick lets tests step the clock */
-function run(frame){let l=0;const T=window.T=window.T||{};T.frame=frame;requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-l)/1000||0);l=t;if(!T.hold)frame(dt);requestAnimationFrame(f)})}
+function run(frame,refit){let l=0,n=0,sum=0,was=0,q=0;/* q: 0 watching, 1 tried a softer picture, 2 settled */
+ const watch=ms=>{if(q>1||ms>200||!refit)return;sum+=ms;if(++n<90)return;const a=sum/n;n=sum=0;if(!q){if(a>24){was=a;q=1;QCAP=1.4;refit()}}else{q=2;if(a>was*.88){QCAP=2.5;refit()}}};
+ const T=window.T=window.T||{};T.frame=frame;requestAnimationFrame(function f(t){const ms=t-l,dt=Math.min(.05,ms/1000||0);l=t;if(!T.hold&&!paused){frame(dt);if($('ov').hidden&&!document.hidden)watch(ms)}requestAnimationFrame(f)})}
 
 /* ---------- customers ---------- */
 function face(x,w,mood,t){/* 100 x 100 box, feet at the bottom edge */x.save();x.lineCap=x.lineJoin='round';const blink=(t%3.4)<.12;

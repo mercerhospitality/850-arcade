@@ -3,7 +3,7 @@
 @font-face{font-family:Rubik;font-weight:600;src:url(rubik-600.woff2) format('woff2')}
 :root{color-scheme:dark;--bar:#0d5c6e;--bg:#08313c;--card:#0f4452;--ink:#fff8ea;--mut:#b9d6d8;--hot:#ffc23a;--go:#e8472b;--veil:rgba(5,34,44,.8)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 h1,h2,.big{font-family:Disp,"Arial Black",sans-serif;font-weight:400;line-height:1.05;text-wrap:balance}
 .top{background:var(--bar);padding:6px 12px;display:flex;align-items:center;gap:10px;flex:none}
@@ -21,6 +21,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset
 .overlay[hidden]{display:none}
 .overlay>div{margin:auto;max-width:440px;width:100%;animation:popin .25s ease-out}
 .overlay h2{font-size:clamp(32px,9.5vw,50px);margin:0 0 12px;color:var(--hot)}
+.overlay h2+.btn{margin-top:8px}
 .overlay p{margin:0 auto 18px;max-width:38ch;font-size:17px}
 .big{font-size:60px;color:#fff;margin-bottom:12px}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px;padding:0;list-style:none}
@@ -28,5 +29,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset
 .how svg{display:block;height:46px;margin:0 auto 6px}
 .btn{font:600 19px Rubik,sans-serif;min-height:56px;padding:10px 32px;border-radius:14px;border:0;background:var(--go);color:#fff;cursor:pointer;touch-action:manipulation}
 @keyframes popin{0%{transform:scale(.9);opacity:0}}@keyframes bump{40%{transform:scale(1.18)}}
-@media(max-height:560px){.how{display:none}.big{font-size:40px}}
+@media(max-height:640px){.how svg{display:none}.overlay p{font-size:16px;margin-bottom:12px}.how{margin-bottom:12px}}
+@media(max-height:470px){.how{display:none}.big{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

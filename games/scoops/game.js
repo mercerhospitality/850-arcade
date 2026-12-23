@@ -53,8 +53,10 @@ const CONE=(()=>{let k,cv;return()=>{const r=30*U;if(k===r&&cv)return cv;k=r;ret
 
 /* ---------- game ---------- */
 let on=false,score=0,served=0,melt=100,tower=[],falls=[],loose=[],splats=[],cx=0,tx=0,vx=0,ax=0,th=0,om=0,T0=0,nextT=0,order=null,gull=null,gullT=9,eat=0,chain=0,elapsed=0,happy=0,frost=0,storm=0,stormAt=6,since=0;
-const N=()=>Math.min(6,3+(served/5|0)),SPACE=()=>41*U,RAD=()=>30*U,MAX=11;
+const N=()=>Math.min(6,3+(served/5|0)),SPACE=()=>41*U,RAD=()=>30*U;
 const coneY=()=>G.H-Math.min(150*U,G.H*.25);
+/* as tall as the board has room for */
+const MAX=()=>Math.max(4,Math.min(11,Math.floor((coneY()-154*U)/SPACE())+1));
 const KIDS=[{n:'Mia',sk:'#f2bf9c',hair:'#8a4a22',long:1,bun:1,top:'#ffc23a'},{n:'Theo',sk:'#8a5a3c',hair:'#1f1512',top:'#28b5a8',glass:1},{n:'Beau',sk:'#eaa888',hair:'#e0b050',hat:'cap',hc:'#1f6f9f',top:'#e8472b'},{n:'Rosa',sk:'#c98a5a',hair:'#2a1a12',long:1,top:'#b45aff'},{n:'Grandpa Joe',sk:'#eaa888',hair:'#dedad2',beard:1,hat:'sun',top:'#5a7fb0',glass:1},{n:'Pelican',bird:1}];
 function newOrder(){let f;do f=(Math.random()*N())|0;while(order&&f===order.f);let w;do w=pick(KIDS);while(order&&order.w===w);order={f,w,t:0}}
 /* where scoop i sits, given the lean of the whole tower */
@@ -86,9 +88,9 @@ function step(dt){if(!on)return;const R=RAD(),W=G.W,H=G.H;elapsed+=dt;const diff
 function splat(x,y,k){splats.push({x:clamp(x,20,G.W-20),y,k,t:5,s:rand(.8,1.1)});if(splats.length>14)splats.shift();Snd.noise(.12,{f:380,to:180,vol:.18});burst(x,y-6,[k<6?FLV[k].c[1]:'#ffe3f4','#fff'],8,130*U)}
 function land(f,dx){const p=topPos();if(f.k===CRAB){Snd.tone(300,.12,{type:'sawtooth',to:700,vol:.06});word(f.x,p[1]-20,'Pinched!','#ff9a80',30);loose.push({k:CRAB,x:f.x,y:f.y-10,vx:pick([-1,1])*170*U,vy:-420*U,a:0,w:7,run:0});if(tower.length)topple(Math.max(0,tower.length-2),'');melt-=6;shake(8);buzz(40);return}
   if(f.k===ICE){frost=9;word(f.x,p[1]-24*U,'Frozen solid!','#9fe6ff',30);burst(f.x,p[1],['#dff7ff','#9fdcf5','#fff'],22,220*U);Snd.chime([1319,1568,2093]);melt+=8;buzz(20);return}
-  if(f.k===CHERRY){const n=tower.length;if(!n){melt+=3;score+=25;word(f.x,p[1]-20,'+25','#fff',22);return}const pts=n*n*20;for(let i=0;i<n;i++){const q=pos(i),k=tower[i].k;burst(q[0],q[1],[k<6?FLV[k].c[1]:'#ffe3f4','#fff','#e8203c'],10,280*U);Snd.tone(400+i*90,.16,{type:'sine',vol:.08,at:Snd.ac&&Snd.ac.currentTime+i*.05})}tower=[];th=om=0;score+=pts;served++;stat('served',served);bump('score');melt+=6+n*3;word(G.W/2,G.H*.42,n>=7?'Monster sundae!':'Cherry on top!','#ffe06a',40);word(G.W/2,G.H*.42+40*U,n+' scoops  +'+pts,'#fff',24);if(n>=7)confetti();shake(8);buzz(40);return}
+  if(f.k===CHERRY){const n=tower.length;if(!n){melt+=3;score+=25;word(f.x,p[1]-20,'+25','#fff',22);return}const pts=n*n*20;for(let i=0;i<n;i++){const q=pos(i),k=tower[i].k;burst(q[0],q[1],[k<6?FLV[k].c[1]:'#ffe3f4','#fff','#e8203c'],10,280*U);Snd.tone(400+i*90,.16,{type:'sine',vol:.08,at:Snd.ac&&Snd.ac.currentTime+i*.05})}tower=[];th=om=0;score+=pts;served++;stat('served',served);bump('score');melt+=6+n*3;word(G.W/2,G.H*.42,n>=6?'Monster sundae!':'Cherry on top!','#ffe06a',40);word(G.W/2,G.H*.42+40*U,n+' scoops  +'+pts,'#fff',24);if(n>=6)confetti();shake(8);buzz(40);return}
   const R=RAD(),off=clamp(dx,-R*.62,R*.62),good=Math.abs(dx)<R*.24;tower.push({k:f.k,o:off*.55,p:1});om+=dx/R*(.5+tower.length*.07);Snd.tone(330+tower.length*38,.1,{type:'sine',vol:.09});Snd.noise(.06,{f:700,vol:.07});buzz(8);score+=good?15:10;if(good)word(f.x,p[1]-26*U,'Dead center +15','#fff',18);melt+=.8;
-  settle();if(tower.length>=MAX)topple(3,'Too tall!')}
+  settle();if(tower.length>=MAX())topple(Math.min(3,tower.length-2),'Too tall!')}
 /* sell any run of three or more, counting sprinkles as whatever they touch */
 function settle(){for(let g=0;g<4;g++){let hit=null;for(let i=0;i<tower.length&&!hit;i++){let f=-1,j=i;for(;j<tower.length;j++){const k=tower[j].k;if(k===WILD)continue;if(f<0)f=k;else if(f!==k)break}if(j-i>=3)hit=[i,j-i,f<0?Math.max(0,order.f):f]}if(!hit)return;const [i,n,f]=hit;chain++;const mine=f===order.f,pts=(n*50+(n-3)*50)*(mine?2:1)*Math.min(5,chain);const q=pos(i+1);for(let k=i;k<i+n;k++){const p=pos(k);burst(p[0],p[1],[FLV[f].c[0],FLV[f].c[1],'#fff'],12,240*U)}tower.splice(i,n);score+=pts;served++;stat('served',served);bump('served');melt+=mine?34:17;th*=.5;om*=.4;
    word(q[0],q[1]-20*U,mine?'Order up!':chain>1?'Combo x'+Math.min(5,chain):'Sold!',mine?'#ffe06a':'#fff',mine?40:32);word(q[0],q[1]+22*U,'+'+pts,'#fff',22);Snd.chime(mine?[659,784,988,1319]:[523,659,784]);buzz(25);bump('melt');if(mine){happy=1;order.f=-1}if(!storm&&served>=stormAt){stormAt=served+9;storm=6.5;nextT=.4;falls=falls.filter(f=>f.k!==CRAB);Mus.speed(1.2);word(G.W/2,G.H*.3,'Sprinkle storm!','#ffe06a',44);Snd.chime([784,988,1175,1568]);confetti()}}}
@@ -102,7 +104,7 @@ $('go').onclick=start;
 /* drag moves the cone by the same distance as the finger, so the thumb can rest anywhere */
 let ptr=null;c.addEventListener('pointerdown',e=>{if(ptr)return;ptr={id:e.pointerId,x:e.clientX,t:performance.now(),m:0};try{c.setPointerCapture(e.pointerId)}catch(q){}});
 c.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId)return;const d=e.clientX-ptr.x;ptr.x=e.clientX;ptr.m+=Math.abs(d)+Math.abs(e.movementY||0)*.3;tx=clamp(tx+d*1.25,RAD(),G.W-RAD())});
-const up=e=>{if(!ptr||ptr.id!==e.pointerId)return;if(e.type==='pointerup'&&ptr.m<9&&performance.now()-ptr.t<260)lick();ptr=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+const up=e=>{if(!ptr||ptr.id!==e.pointerId)return;if(e.type==='pointerup'&&ptr.m<9&&performance.now()-ptr.t<260){/* a tap on the tower eats, a tap anywhere else slides the cone there */const px=e.clientX-c.getBoundingClientRect().left;if(Math.abs(px-cx)<RAD()*1.9||tower.length&&Math.abs(px-topPos()[0])<RAD()*1.7)lick();else tx=clamp(px,RAD(),G.W-RAD())}ptr=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
 const key={};addEventListener('keydown',e=>{key[e.key]=1;if((e.key===' '||e.key==='ArrowUp')&&on&&!e.repeat){e.preventDefault();lick()}});addEventListener('keyup',e=>key[e.key]=0);
 
 /* ---------- drawing ---------- */
@@ -124,10 +126,10 @@ function draw(dt){T0+=dt;const {x,W,H}=G,R=RAD();x.clearRect(0,0,W,H);x.save();d
     if(order.f>=0){const F=FLV[order.f],ws=F.n.split(' ');put(x,order.f,a+w-28*U,b+h/2+2*U,19*U,0);x.font=`600 ${14*U}px Rubik`;const mw=w-62*U-60*U;x.fillText('Wants 3',a+70*U,b+22*U,mw);x.font=`${14*U}px Rubik`;x.fillText(ws[0],a+70*U,b+42*U,mw);if(ws[1])x.fillText(ws[1],a+70*U,b+59*U,mw)}else{x.font=`${20*U}px Disp`;x.fillText('Thanks!',a+72*U,b+44*U)}
     /* melt bar and the eat button state */
     const mw=Math.min(150*U,W*.36),mx=W-mw-12;x.fillStyle='rgba(74,20,44,.55)';rr(x,mx,12,mw,18*U,9*U);x.fill();const f=clamp(melt/100,0,1);if(f>.05){x.fillStyle=f>.5?'#5fd0c0':f>.25?'#ffc23a':'#ff5a3c';rr(x,mx+3,15,(mw-6)*f,18*U-6,6*U);x.fill()}
-    x.font=`600 ${14*U}px Rubik`;x.textAlign='right';const s=eat>0?'Brain freeze '+Math.ceil(eat):'Tap to eat one';const tw=x.measureText(s).width+18;x.fillStyle=eat>0?'rgba(60,120,160,.75)':'rgba(74,20,44,.55)';rr(x,W-12-tw,12+24*U,tw,24*U,12*U);x.fill();x.fillStyle='#fff';x.fillText(s,W-21,12+41*U)}
+    x.font=`600 ${14*U}px Rubik`;x.textAlign='right';const s=eat>0?'Brain freeze '+Math.ceil(eat):'Tap cone to eat';const tw=x.measureText(s).width+18;x.fillStyle=eat>0?'rgba(60,120,160,.75)':'rgba(74,20,44,.55)';rr(x,W-12-tw,12+24*U,tw,24*U,12*U);x.fill();x.fillStyle='#fff';x.fillText(s,W-21,12+41*U)}
   fx(x,dt,W);x.restore()}
 const size=()=>{const o=G.W;G=fit(c);U=clamp(Math.min(G.W/390,G.H/640),.6,1.5);bg=null;SP.length=0;cx=cx/o*G.W;tx=tx/o*G.W;for(const f of falls)f.x=f.x/o*G.W};size();new ResizeObserver(size).observe(c);document.fonts.load('20px Disp').then(()=>{bg=null});stat('best',best(0).toLocaleString());
-Object.assign(window.T=window.T||{},{step,clean(){P.length=FL.length=0},g:()=>({on,score,served,melt:Math.round(melt),n:tower.length,elapsed:Math.round(elapsed),th}),set(t,e){tower=t.map(k=>({k,o:0,p:0}));elapsed=e;served=20},gull(){gullT=-1},drop(k){nextT=2;falls=[{k,x:cx,y:0,vy:0,hold:.3,sp:300*U,a:0}]},storm(){storm=6;nextT=.1},fr(){frost=8},
+Object.assign(window.T=window.T||{},{step,cx:()=>cx,clean(){P.length=FL.length=0},g:()=>({on,score,served,melt:Math.round(melt),n:tower.length,elapsed:Math.round(elapsed),th}),set(t,e){tower=t.map(k=>({k,o:0,p:0}));elapsed=e;served=20},gull(){gullT=-1},drop(k){nextT=2;falls=[{k,x:cx,y:0,vy:0,hold:.3,sp:300*U,a:0}]},storm(){storm=6;nextT=.1},fr(){frost=8},
  bot(sk){/* catches scoops that match the top one or the order, dodges crabs */const tp=topPos();const f=falls.filter(q=>q.y<tp[1]).sort((a,b)=>b.y-a.y)[0];if(!f)return;const top=tower.length?tower[tower.length-1].k:-1,want=f.k!==CRAB&&(f.k>CRAB||f.k===top||f.k===WILD||top<0||(tower.length<6&&!(tower.length>1&&tower[tower.length-2].k===top)));if(f.b==null)f.b=rand(-1,1)*(1-sk)*RAD()*1.6;if(want){tx=clamp(f.x+f.b-(tp[0]-cx),RAD(),G.W-RAD())}else if(Math.abs(f.x-tp[0])<RAD()*2.2)tx=clamp(cx+(cx>f.x?1:-1)*RAD()*2.4,RAD(),G.W-RAD());if(tower.length>6&&eat<=0)lick()}});
-run(dt=>{step(dt);draw(dt)});
+run(dt=>{step(dt);draw(dt)},size);
 }

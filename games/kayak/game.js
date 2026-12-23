@@ -133,7 +133,7 @@ const tempo=()=>z>ZLEN*6?1.12:z>ZLEN*3?1.06:1;
 function hit(e){inv=1.6;v*=.25;beat=0;streak=0;spin=pick([-1,1]);shake(12);buzz(60);Snd.thud();Snd.splash(1.4);splash(x,-z-1,16,4.5);const p=scr(x,1.5,-z);word(p.x,p.y-40,{pile:'Bonk!',crab:'Crab trap!',oyster:'Oyster bar!',float:'Sorry, sir!',pontoon:'Party foul!',jet:'Jet ski!',sail:'Ahoy!'}[e.k],'#ff8a6a',32);x=clamp(x+(x>e.x?1:-1)*.9,-HALF,HALF);if(e.k==='crab'||e.k==='float')e.vx=(e.x>x?1:-1)*4}
 const ZN=['The marina','St. Andrews Bay','Shell Island'];
 function step(dt){charge=Math.min(1,charge+dt/.4);strokeT=Math.min(1,strokeT+dt/.36);inv-=dt;spin*=Math.exp(-3*dt);
-  if(on){time-=dt;if(held){heldT+=dt;if(heldT>.22){yv+=held*dt*2.6;v-=v*dt*.12}}
+  if(on){time-=dt;if(held){heldT+=dt;/* holding a side keeps paddling there, slower than tapping */if(heldT>.55&&charge>=1){const s=held;stroke(s);v-=.35}if(heldT>.22){yv+=held*dt*2.6;v-=v*dt*.12}}
     if(air>0){air+=vy*dt;vy-=11*dt;if(trick>0)trick-=dt*2.1;if(air<=0){air=0;vy=0;trick=0;splash(x,-z,26,4.6);for(let i=0;i<10;i++)spray(x+rand(-1,1),-z+rand(-1.6,1.6),rand(.4,.8),1.3);Snd.splash(1.8);shake(7);buzz(30);if(trickN>1)Snd.chime();trickN=0;v=Math.min(14.5,v+2)}}
     yv*=Math.exp(-4.5*dt);yaw+=yv*dt*1.9;yaw*=Math.exp(-1.15*dt);yaw=clamp(yaw,-.95,.95);if(!air)v=Math.max(0,v-v*dt*(.33+(v>13?.3:0)));if(draft>0)v=Math.max(v,Math.min(13.5,v+7*dt));
     x+=Math.sin(yaw)*Math.max(v,2.4)*dt*1.02;z+=Math.cos(yaw)*v*dt;if(Math.abs(x)>HALF){x=Math.sign(x)*HALF;yaw*=.9;if(Math.sign(yaw)===Math.sign(x)){yaw=-Math.sign(x)*.12;v*=.92}}
@@ -178,5 +178,5 @@ Object.assign(window.T=window.T||{},{g:()=>({on,x,z,v,score,time,gateN,yaw,OB:OB
  /* a simple player: aims for the next markers and steers around what is ahead */
  bot(){const gt=gates.find(q=>!q.done);let tx=gt?gt.x:0;for(const e of OB){const d=-e.z-z;if(e.k!=='shell'&&e.k!=='ramp'&&d>0&&d<13&&Math.abs(e.x+e.vx*d/9-x)<2.4)tx=x+(x>e.x+e.vx*d/9?1:-1)*4}if(charge>.95){const want=clamp((tx-x)*.12,-.6,.6)-yaw;stroke(Math.abs(want)>.17?Math.sign(want):-lastSide||1)}}});
 document.fonts.load('30px Disp').then(()=>{CH.forEach(l=>l&&l.forEach(c=>sc.remove(c.g)));CH.length=0;live=[]});
-T.step=step;T.clean=()=>{P.length=FL.length=0};T.dbg={cam};run(dt=>{step(dt);draw(dt)});
+T.step=step;T.tap=s=>{stroke(s)};T.near=l=>{/* dodge what is straight ahead, otherwise head for the markers */const o=OB.find(e=>e.k!=='shell'&&e.k!=='ramp'&&-e.z-z>0&&-e.z-z<l&&Math.abs(e.x-x)<2);if(o)return x+(x>o.x?3:-3);const g=gates.find(q=>!q.done);return g?g.x:null};T.clean=()=>{P.length=FL.length=0};T.dbg={cam};run(dt=>{step(dt);draw(dt)},()=>S.fit());
 }

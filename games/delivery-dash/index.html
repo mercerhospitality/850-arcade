@@ -3323,7 +3323,7 @@ const Audio2 = (() => {
   let vol = 0.8, musicOn = true, musWanted = false, ready = false;
   const A = {};
   function init() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { if (ac.state !== 'running') ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { ac = new AC(); } catch (e) { return; }
     master = ac.createGain(); master.gain.value = vol;
@@ -3442,6 +3442,8 @@ const Audio2 = (() => {
   A.duck = () => { if (ready && songMode === 'race') musGain.gain.setTargetAtTime(A.voiceBusy() ? songLevel * 0.45 : songLevel, ac.currentTime, 0.12); };
   A.songState = () => ({ playing: !!songEl && !songEl.paused, src: songEl && songEl.src, mode: songMode, ac: ac && ac.state });
   A.setMusic = (on) => { musicOn = !!on; A.music(musWanted); };
+  // phones stop the sound after a call or an app switch, and only let it start again when a finger lifts
+  for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume(); }, true);
   A.suspend = (s) => { if (ac) { if (s) ac.suspend(); else ac.resume(); } };
   // co-driver
   // The voice is the device's own speech voice. Pick the best English one it has, preferring British male voices.

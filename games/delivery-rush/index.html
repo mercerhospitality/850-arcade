@@ -792,6 +792,8 @@ if(MOB)$('#ctlHelp').textContent='Drag left side to steer · GAS, BRAKE, DRIFT, 
 
 // ================= AUDIO =================
 let curTOD='day',sirenG=null,storm=false,ac=null,master,engO,engO2,engG,skidG,boostG,muted=store.get('sh-mute',false),noiseBuf,musicG,nextT=0,step=0,hornT=0;
+// phones stop the sound after a call or an app switch, and only let it start again when a finger lifts
+for(const ev of ['pointerup','touchend','click'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume();},true);
 function initAudio(){if(ac){if(ac.resume)ac.resume();return;}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);
  noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=520;engG=ac.createGain();engG.gain.value=0;engO=ac.createOscillator();engO.type='sawtooth';engO2=ac.createOscillator();engO2.type='square';engO.connect(f);engO2.connect(f);f.connect(engG);engG.connect(master);engO.start();engO2.start();

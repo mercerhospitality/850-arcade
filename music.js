@@ -41,7 +41,7 @@ function wake() {
   if (fixedVolume && !ctx) {
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.connect(ctx.destination); ctx.createMediaElementSource(el).connect(gain); } catch (e) { gain = null; }
   }
-  if (ctx && ctx.state === 'suspended') ctx.resume();
+  if (ctx && ctx.state !== 'running') ctx.resume();
   if (!want) { want = true; fade(level); }
   sync();
 }
