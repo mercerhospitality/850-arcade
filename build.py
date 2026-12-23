@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Collect every games/<slug>/game.json into games.js, which the home page reads.
+
+Usage: python3 build.py [folder]
+With a folder, first copies each game folder in it that has index.html, cover.jpg and game.json into games/.
+"""
+import json, pathlib, shutil, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+NEEDS = ('index.html', 'cover.jpg', 'game.json')
+
+if len(sys.argv) > 1:
+    for src in sorted(pathlib.Path(sys.argv[1]).iterdir()):
+        if not src.is_dir():
+            continue
+        missing = [n for n in NEEDS if not (src / n).exists()]
+        if missing:
+            print('skipped', src.name, 'missing', ', '.join(missing))
+            continue
+        shutil.copytree(src, ROOT / 'games' / src.name, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns('src', '*.md', '.*'))
+        print('copied', src.name)
+
+games = []
+for f in (ROOT / 'games').glob('*/game.json'):
+    g = json.loads(f.read_text(encoding='utf8'))
+    g['slug'] = f.parent.name
+    if not g.get('hidden'):
+        games.append(g)
+games.sort(key=lambda g: (g.get('group') != 'standrews', g.get('order', 99), g['title']))
+(ROOT / 'games.js').write_text('/* Made by build.py from the game.json files. Do not edit by hand. */\nconst GAMES = '
+                               + json.dumps(games, indent=1, ensure_ascii=False).replace('</', '<\\/') + ';\n', encoding='utf8')
+print(len(games), 'games:', ', '.join(g['slug'] for g in games))

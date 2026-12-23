@@ -1,0 +1,47 @@
+/* The 850 Arcade. Same bones as the Slice House Arcade (burst hero, typewriter titles, game cards), in Gulf colors. */
+:root{color-scheme:light dark;--bg:light-dark(#f7fbf6,#0b1b20);--ink:light-dark(#0f2a31,#eaf6f1);--mut:light-dark(#4b666c,#9dbabb);--card:light-dark(#fff,#132a31);--line:light-dark(#cfe3df,#24454d);--gulf:#0e7480;--deep:#0a3a44;--coral:#e4492b;--sand:#f6e3a8;--sun:#ffc93c;--type:"American Typewriter","Courier Prime",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--type);font-weight:700;letter-spacing:.01em;line-height:1.05;text-wrap:balance}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--gulf);color:#fff;padding:clamp(20px,4vw,48px) max(5vw,16px) calc(clamp(24px,4vw,48px) + 18px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero>*{position:relative;z-index:2}
+.hero .rays{position:absolute;z-index:0;left:75%;top:50%;width:260vmax;height:260vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(#16909a 0deg 7.5deg,#0e7480 7.5deg 15deg);animation:rot 90s linear infinite}
+.hero .dots{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 75% 50%,rgba(255,201,110,.38),rgba(4,40,50,0) 45%,rgba(4,40,50,.55) 100%),radial-gradient(rgba(4,40,50,.26) 1.2px,transparent 1.6px) 0 0/7px 7px}
+.hero .stripes{position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(var(--sand) 0 3px,transparent 3px 6px,var(--sun) 6px 9px,transparent 9px 12px,#ff7a4a 12px 15px,transparent 15px)}
+.hero h1{font-size:clamp(38px,6.4vw,72px);margin:12px 0;color:var(--sand);text-shadow:3px 3px 0 var(--deep),6px 6px 0 rgba(0,0,0,.22)}
+.hero p{font-size:17px;max-width:42ch;margin:0 0 18px;color:#f3fbf4}
+.beta{display:inline-block;background:var(--sun);color:#3a2500;font:600 13px Rubik,sans-serif;padding:4px 10px;border-radius:999px}
+.tools{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;z-index:3;display:flex;gap:8px}
+.pill{font:600 14px Rubik,sans-serif;color:#fff;background:rgba(4,40,50,.55);border:0;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
+#emb{width:100%;max-width:440px;justify-self:center;cursor:pointer;background:none;border:0;padding:0;animation:bob 3.4s ease-in-out infinite}
+#emb img{width:100%;height:auto;display:block}#emb:focus-visible{outline:3px dashed var(--sand);outline-offset:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px Rubik,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;touch-action:manipulation}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}.btn.dark{background:#0b2027;border-color:#0b2027;color:var(--sand)}
+.btn[aria-pressed=true]{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.fame{padding:16px 18px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.fame h2{margin:0;font-size:27px}.fame .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fame p{margin:6px 0 0;color:var(--mut)}
+.fame ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.fame li{border:1px solid var(--line);border-radius:12px;padding:9px 12px}.fame li span{display:block;font-size:13px;color:var(--mut)}
+.fame li b{font:bold 19px var(--type);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fame li i{font-style:normal;font-weight:700;color:light-dark(#c03a1f,#ff8a66)}
+#sign{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:12px 0 0;padding:14px;border-radius:14px;background:var(--sun);color:#2b1d00}#sign[hidden]{display:none}
+#sign label{flex:1 1 220px;font-weight:600}#sign input{display:block;width:100%;margin-top:4px;min-height:44px;font:16px Rubik,sans-serif;padding:8px 12px;border-radius:10px;border:2px solid #7a5600;background:#fff;color:#1b1400}
+.sec{font-size:30px;margin:30px 0 4px}.sub{margin:0 0 14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:18px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.card:hover,.card:focus-visible{border-color:var(--coral);transform:translateY(-2px)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--coral);background:var(--gulf)}
+.card>div{display:flex;flex-direction:column;flex:1;padding:12px 18px 16px}
+.card h3{margin:0;font-size:24px}.card .place{font-size:14px;font-weight:600;color:light-dark(#0b6570,#6fd3d0);margin:4px 0}.card p{margin:0;color:var(--mut);flex:1}
+.card .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:14px}.card .play{background:var(--coral);color:#fff;font-weight:600;padding:8px 16px;border-radius:999px}
+.card .tag{position:absolute;top:10px;right:10px;background:var(--sun);color:#2b1d00;font:700 13px/1 Rubik,sans-serif;padding:7px 10px;border-radius:999px}.card .tag.rowdy{background:var(--coral);color:#fff}
+footer{background:var(--deep);color:#d9efe9;padding:26px max(5vw,16px) calc(26px + env(safe-area-inset-bottom,0px))}footer p{max-width:1100px;margin:0 auto}
+@keyframes rot{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes bob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+@media(max-width:700px){.hero{grid-template-columns:1fr;gap:10px;padding-top:66px}.hero .rays{left:50%;top:78%}#emb{max-width:215px}.hero .dots{background:radial-gradient(circle at 50% 78%,rgba(255,201,110,.38),rgba(4,40,50,0) 45%,rgba(4,40,50,.5) 100%),radial-gradient(rgba(4,40,50,.26) 1.2px,transparent 1.6px) 0 0/7px 7px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

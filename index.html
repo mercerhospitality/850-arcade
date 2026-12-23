@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>850 Arcade</title>
+<meta name="claude:search" content="An arcade of free browser games set around Panama City and St. Andrews, Florida. Pick a game card, tap the pelican for a random game, and keep best scores in a Hall of Fame. Teal retro sunburst header with a pelican in sunglasses. Also known as a local mini games site or beach town arcade.">
+<meta name="theme-color" content="#0e7480">
+<link rel="icon" type="image/png" href="icons/icon-64.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Rubik:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<header class="hero">
+  <div class="rays"></div><div class="dots"></div><div class="stripes"></div>
+  <div class="tools"><button class="pill" id="music" type="button" aria-pressed="false">Music off</button></div>
+  <div>
+    <span class="beta">Beta</span>
+    <h1>850 Arcade</h1>
+    <p>Free games set around Panama City and St. Andrews. No prizes, no sign-up, just bragging rights. Tap the pelican for a surprise.</p>
+    <a class="btn dark" href="#games">Pick a game</a>
+  </div>
+  <button id="emb" type="button" aria-label="Open a random game"><img src="emblem.svg" alt="" width="460" height="440"></button>
+</header>
+<main class="wrap">
+  <section class="fame" aria-labelledby="fameh">
+    <div class="head"><h2 id="fameh">Hall of Fame</h2><button class="btn" id="rename" type="button" hidden>Change name</button></div>
+    <form id="sign" hidden><label for="who"><span id="signmsg"></span><input id="who" maxlength="16" autocomplete="nickname" placeholder="Your name or initials"></label><button class="btn pri" type="submit">Hang it up</button></form>
+    <p id="famemsg" role="status"></p>
+    <ol id="board"></ol>
+  </section>
+  <div id="games"></div>
+</main>
+<footer><p>Made in the 850. Scores stay on this device.</p></footer>
+<script src="games.js"></script>
+<script src="arcade.js"></script>
+</body>
+</html>
