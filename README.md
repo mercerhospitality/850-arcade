@@ -16,7 +16,7 @@ Free games set around Panama City and St. Andrews, Florida. Sister site to the [
 ## Adding a game
 
 1. Put the game in `games/<slug>/`. Link home with `../../index.html` and save the best score in localStorage as `850.<slug>.best`.
-2. Write `game.json`: `title`, `place`, `blurb`, `group` (`standrews` or `850`), `order`, `scoreLabel`, `vibe` (`all` or `rowdy`), and optionally `money` (shows scores with `$`), `music` (the game has its own soundtrack) or `hidden`.
+2. Write `game.json`: `title`, `place`, `blurb`, `group` (`standrews` or `850`), `order`, `scoreLabel`, `vibe` (`all` or `rowdy`), and optionally `money` (shows scores with `$`), `music` (the game has its own soundtrack; a `music.mp3` in its folder says the same) or `hidden`.
 3. Pick its songs in `music.js`.
 4. Run `python3 build.py`, which also adds `music.js` to the game page. To copy in finished game folders from elsewhere first, run `python3 build.py <folder>`.
 

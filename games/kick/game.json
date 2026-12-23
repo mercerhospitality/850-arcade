@@ -1,0 +1,9 @@
+{
+ "title": "Pub Kick",
+ "place": "The Rusty Whistle pub",
+ "blurb": "Swipe to bend free kicks past the wall and a very determined pelican.",
+ "group": "standrews",
+ "order": 2,
+ "scoreLabel": "Points",
+ "vibe": "all"
+}

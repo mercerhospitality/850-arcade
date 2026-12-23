@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Bay Paddle</title>
+<meta name="claude:search" content="A 3D kayak game. Tap left and right to paddle out of a marina, across a bay and past an island, collecting shells and dodging boats. An endless runner on water.">
+<link rel="stylesheet" href="nb.css">
+<style>:root{--bar:#0f6f7c;--go:#f0592a}</style></head><body>
+<header class="top"><a href="../../index.html">‹ Games</a><h1>Bay Paddle</h1></header>
+<div class="hud"><div class="stat"><span>Score</span><b id="score">0</b></div><div class="stat"><span>Time</span><b id="time">35</b></div><div class="stat"><span>Distance</span><b id="dist">0 m</b></div><div class="stat"><span>Best</span><b id="best">0</b></div></div>
+<div class="board"><canvas id="c" aria-label="Bay Paddle game"></canvas>
+<div class="overlay" id="ov"><div><h2 id="ovT">Bay Paddle</h2><p id="ovP">Paddle from the marina, across the bay and out to Shell Island. Go through the channel markers to win more time.</p><ul class="how"><li><svg viewBox="0 0 70 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 8 23l14 13M48 10l14 13-14 13"/></svg>Tap a side to steer that way</li><li><svg viewBox="0 0 70 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32c9-20 18-20 27 0s18 20 27 0" stroke="#ffc23a"/></svg>Alternate left and right to sprint</li><li><svg viewBox="0 0 70 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 40V12M56 40V12"/><path d="m5 16 9-12 9 12z" fill="#e8472b"/><path d="M47 4h18v13H47z" fill="#2fa84f"/></svg>Pass between red and green</li></ul><button class="btn" id="go">Hit the water</button></div></div></div>
+<script src="three.min.js"></script><script src="config.js"></script><script src="nb.js"></script><script src="g3.js"></script>
+<script src="game.js"></script>
+</body></html>

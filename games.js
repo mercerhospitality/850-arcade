@@ -1,6 +1,46 @@
 /* Made by build.py from the game.json files. Do not edit by hand. */
 const GAMES = [
  {
+  "title": "Bay Paddle",
+  "place": "St. Andrews Marina",
+  "blurb": "Paddle a kayak from the marina to Shell Island and dodge the boat traffic.",
+  "group": "standrews",
+  "order": 1,
+  "scoreLabel": "Points",
+  "vibe": "all",
+  "slug": "kayak"
+ },
+ {
+  "title": "Pub Kick",
+  "place": "The Rusty Whistle pub",
+  "blurb": "Swipe to bend free kicks past the wall and a very determined pelican.",
+  "group": "standrews",
+  "order": 2,
+  "scoreLabel": "Points",
+  "vibe": "all",
+  "slug": "kick"
+ },
+ {
+  "title": "Latte Art",
+  "place": "Bay Brew coffee",
+  "blurb": "Pour the foam, pull it through, and match what the customer ordered.",
+  "group": "standrews",
+  "order": 3,
+  "scoreLabel": "Points",
+  "vibe": "all",
+  "slug": "latte"
+ },
+ {
+  "title": "Scoop Tower",
+  "place": "Drip City ice cream",
+  "blurb": "Catch falling scoops, balance the wobble and watch out for gulls.",
+  "group": "standrews",
+  "order": 4,
+  "scoreLabel": "Points",
+  "vibe": "all",
+  "slug": "scoops"
+ },
+ {
   "title": "Salty St. Andrews",
   "place": "The old port",
   "blurb": "Run a knife-happy crew of sailors off the docks, back when the port was rough.",

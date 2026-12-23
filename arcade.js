@@ -46,7 +46,7 @@ $('rename').onclick = () => {
 
 /* ---- Game cards ---- */
 const SECTIONS = [
-  ['standrews', 'St. Andrews', 'Our neighbors by the marina, turned into games.'],
+  ['standrews', 'St. Andrews', 'Kayaks, pub kicks, coffee and ice cream down by the marina.'],
   ['850', 'All over the 850', 'Bridges, back roads and beach traffic.'],
 ];
 const card = g => `<a class="card" href="${link(g)}"><img src="games/${g.slug}/cover.jpg" alt="" loading="lazy" width="800" height="450"><span class="tag ${g.vibe === 'rowdy' ? 'rowdy' : ''}">${g.vibe === 'rowdy' ? 'Rowdy' : 'All ages'}</span><div><h3>${esc(g.title)}</h3><span class="place">${esc(g.place)}</span><p>${esc(g.blurb)}</p><div class="ft"><span>${best(g) ? esc(g.scoreLabel || 'Best') + ': ' + show(g, best(g)) : 'Not played yet'}</span><span class="play">Play</span></div></div></a>`;

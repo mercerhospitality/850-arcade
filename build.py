@@ -21,12 +21,13 @@ if len(sys.argv) > 1:
                         ignore=shutil.ignore_patterns('src', '*.md', '.*'))
         print('copied', src.name)
 
-# Shared songs: every game without its own soundtrack ("music": true in game.json) loads ../../music.js last.
+# Shared songs: every game without its own soundtrack (a music.mp3 beside it, or "music": true in game.json) loads ../../music.js last.
 TAG = '<script src="../../music.js"></script>'
 for f in (ROOT / 'games').glob('*/game.json'):
     page = f.parent / 'index.html'
     html = page.read_text(encoding='utf8')
-    if TAG not in html and not json.loads(f.read_text(encoding='utf8')).get('music'):
+    own = (f.parent / 'music.mp3').exists() or json.loads(f.read_text(encoding='utf8')).get('music')
+    if TAG not in html and not own:
         cut = html.rfind('</body>')
         if cut < 0:
             cut = len(html)

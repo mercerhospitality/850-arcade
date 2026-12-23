@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Pub Kick</title>
+<meta name="claude:search" content="A 3D soccer free kick game. Swipe to draw the shot, bend it around a wall and beat a goalkeeper outside a waterfront pub. A flick football game.">
+<link rel="stylesheet" href="nb.css">
+<style>:root{--bar:#1d6b3a;--bg:#10281c;--card:#1c3d2b;--mut:#b7d3bd;--go:#e8472b;--veil:rgba(8,26,18,.78)}</style></head><body>
+<header class="top"><a href="../../index.html">‹ Games</a><h1>Pub Kick</h1></header>
+<div class="hud"><div class="stat"><span>Score</span><b id="score">0</b></div><div class="stat"><span>Goals</span><b id="goals">0</b></div><div class="stat"><span>Misses left</span><b id="lives">3</b></div><div class="stat"><span>Best</span><b id="best">0</b></div></div>
+<div class="board"><canvas id="c" aria-label="Pub Kick game"></canvas>
+<div class="overlay" id="ov"><div><h2 id="ovT">Pub Kick</h2><p id="ovP">Free kicks behind the pub. Swipe from the ball to where you want it to go. Three misses and you buy the round.</p><ul class="how"><li><svg viewBox="0 0 70 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h50v26M10 32V6" /><circle cx="35" cy="38" r="5" fill="#fff"/><path d="M35 30 48 14" stroke="#ffc23a"/></svg>It goes where your swipe ends</li><li><svg viewBox="0 0 70 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 42C54 34 52 16 32 6" stroke="#ffc23a"/><path d="m42 5-11 1 4 10" stroke="#ffc23a"/></svg>Curve the swipe to bend it</li><li><svg viewBox="0 0 70 46" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h22M8 23h30M8 34h22"/><circle cx="54" cy="23" r="8" fill="#fff"/></svg>Swipe faster to hit it harder</li></ul><button class="btn" id="go">Kick off</button></div></div></div>
+<script src="three.min.js"></script><script src="config.js"></script><script src="nb.js"></script><script src="g3.js"></script>
+<script src="game.js"></script>
+</body></html>

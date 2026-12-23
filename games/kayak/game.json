@@ -1,0 +1,9 @@
+{
+ "title": "Bay Paddle",
+ "place": "St. Andrews Marina",
+ "blurb": "Paddle a kayak from the marina to Shell Island and dodge the boat traffic.",
+ "group": "standrews",
+ "order": 1,
+ "scoreLabel": "Points",
+ "vibe": "all"
+}
