@@ -47,6 +47,37 @@ if (ov) {
 const home = '../../index.html';
 const kit = typeof panel === 'function' && typeof closePanel === 'function';
 const goHome = () => { const a = document.querySelector('.top a'); if (a) a.click(); else location.href = home; };
+/* music and effects volume, kept for every game: 0 to 1 each */
+const VOL = { m: 1, s: 1 };
+try { Object.assign(VOL, JSON.parse(localStorage.getItem('850.vol'))); } catch (e) { /* first visit */ }
+function setVolume() {
+  if (window.arcadeMusic && window.arcadeMusic.volume) window.arcadeMusic.volume(VOL.m);
+  if (typeof Snd !== 'undefined' && Snd.volume) { Snd.volume(VOL.s); Mus.volume(VOL.m); }
+  if (kit && typeof BUS !== 'undefined' && BUS && !muted) BUS.gain.value = 0.9 * VOL.s;
+}
+setVolume();
+/* the seven 850 games make their sound mixer on the first tap and reset it from the sound button */
+if (kit) for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => setTimeout(setVolume, 0));
+const volumeRow = (key, name) => `<div class="vol" data-vol="${key}"><span>${name}</span><button type="button" aria-label="${name} down">−</button><i aria-hidden="true">${'<b></b>'.repeat(5)}</i><button type="button" aria-label="${name} up">+</button></div>`;
+function wireVolume(box) {
+  for (const row of box.querySelectorAll('.vol')) {
+    const key = row.dataset.vol, [down, up] = row.querySelectorAll('button'), bars = row.querySelectorAll('b');
+    const show = () => { bars.forEach((b, i) => b.classList.toggle('on', i < Math.round(VOL[key] * 5))); down.disabled = VOL[key] <= 0; up.disabled = VOL[key] >= 1; };
+    const step = d => { VOL[key] = Math.max(0, Math.min(5, Math.round(VOL[key] * 5) + d)) / 5; try { localStorage.setItem('850.vol', JSON.stringify(VOL)); } catch (e) { /* private window */ } setVolume(); show(); };
+    down.onclick = () => step(-1); up.onclick = () => step(1); show();
+  }
+}
+const volumes = '<div class="vols">' + volumeRow('m', 'Music') + volumeRow('s', 'Effects') + '</div>';
+{
+  const css = document.createElement('style');
+  css.textContent = `.vols{display:grid;gap:10px;justify-content:center;margin:4px 0 18px}.vol{display:flex;align-items:center;gap:10px;font:600 16px Rubik,system-ui,sans-serif;color:#fff}.vol span{width:66px;text-align:left}
+.vol button{width:48px;height:48px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:600 24px/1 Rubik,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.vol button:disabled{opacity:.35}
+.vol i{display:flex;gap:4px;align-items:flex-end;height:28px}.vol b{width:11px;height:12px;border-radius:3px;background:rgba(255,255,255,.22)}.vol b:nth-child(2){height:16px}.vol b:nth-child(3){height:20px}.vol b:nth-child(4){height:24px}.vol b:nth-child(5){height:28px}.vol b.on{background:#ffc23a}
+.top #pauseB{flex:none;width:44px;padding:0;justify-content:center;font:600 14px Rubik,system-ui,sans-serif;color:#fff;border:0;min-height:44px;display:flex;align-items:center;cursor:pointer}.top #pauseB[hidden]{display:none}.top #pauseB svg{width:16px;height:16px;fill:#fff}
+@media(orientation:landscape) and (max-height:560px){.top #pauseB{min-height:40px}.vols{grid-template-columns:auto auto;gap:22px;margin-bottom:12px}.vol span{width:auto}}`;
+  document.head.append(css);
+}
+
 let stopped = false;
 function keepGoing() { stopped = false; if (window.T850) window.T850.hold = false; closePanel(); }
 function togglePause() {
@@ -55,22 +86,48 @@ function togglePause() {
     if (!ov.hidden) return;
     stopped = true;
     if (window.T850 && 'hold' in window.T850) window.T850.hold = true;
-    panel('<h2>Paused</h2><div class="stick"><div class="row"><button class="btn" id="padHome">Leave game</button><button class="btn pri" id="go">Keep going</button></div></div>');
+    panel('<h2>Paused</h2>' + volumes + '<div class="stick"><div class="row"><button class="btn" id="padHome">Leave game</button><button class="btn pri" id="go">Keep going</button></div></div>');
+    wireVolume(ov);
     document.getElementById('go').onclick = keepGoing;
     document.getElementById('padHome').onclick = goHome;
   } else if (typeof pause === 'function' && typeof paused !== 'undefined') {
-    const box = document.getElementById('pz');
-    if (paused) { box.querySelector('button').click(); return; }
+    if (paused) { document.getElementById('pzGo').click(); return; }
     pause();
-    const made = document.getElementById('pz');
-    if (made && !document.getElementById('padHome')) {
-      const b = document.createElement('button');
-      b.id = 'padHome'; b.className = 'btn'; b.textContent = 'Leave game'; b.style.cssText = 'display:block;margin:12px auto 0;background:rgba(255,255,255,.2);color:#fff';
-      b.onclick = goHome;
-      made.firstElementChild.append(b);
-    }
   }
 }
+if (!kit && ov && typeof pause === 'function' && typeof paused !== 'undefined') {
+  /* the neighbor games build their pause screen the first time it opens, so finish it then */
+  new MutationObserver(() => {
+    const box = document.getElementById('pz');
+    if (!box || document.getElementById('padHome')) return;
+    const go = box.querySelector('button'), b = document.createElement('button');
+    go.id = 'pzGo'; go.classList.add('pri'); go.insertAdjacentHTML('beforebegin', volumes); wireVolume(box);
+    b.id = 'padHome'; b.className = 'btn'; b.textContent = 'Leave game'; b.style.cssText = 'display:block;margin:12px auto 0;background:rgba(255,255,255,.2);color:#fff';
+    b.onclick = goHome;
+    go.after(b);
+  }).observe(ov.parentNode, { childList: true });
+}
+
+/* a pause button in the header while a round is on */
+const inPlay = () => ov && ov.hidden && !stopped && !(typeof paused !== 'undefined' && paused) && !(typeof PAUSE !== 'undefined' && PAUSE.on);
+const topBar = document.querySelector('.top');
+if (slug && ov && topBar && (kit || typeof pause === 'function')) {
+  const b = document.createElement('button');
+  b.id = 'pauseB'; b.type = 'button'; b.className = 'snd'; b.hidden = ov.hidden === false;
+  b.setAttribute('aria-label', 'Pause');
+  b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>';
+  b.onclick = () => { b.blur(); togglePause(); };
+  topBar.insertBefore(b, document.getElementById('snd'));
+  new MutationObserver(() => { b.hidden = !ov.hidden; }).observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+}
+
+/* a controller that dies or comes unplugged mid-round pauses the game, if it was the thing being played with */
+let padAt = -1e9;
+addEventListener('keydown', e => { if (!e.isTrusted) padAt = performance.now(); }, true);
+addEventListener('gamepaddisconnected', () => {
+  if (performance.now() - padAt > 20000) return;
+  if (slug === 'delivery-rush') { const b = document.getElementById('pauseB'); if (b && b.offsetParent) b.click(); } else if (inPlay()) togglePause();
+});
 if (slug && slug !== 'delivery-rush') addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat && !document.getElementById('padModal')) togglePause(); });
 
 /* ---- Latte Art is all touch, so arrows move a pour spot and Space holds the pitcher ---- */

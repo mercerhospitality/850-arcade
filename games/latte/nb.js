@@ -11,12 +11,13 @@ let bestMem=0;
 function best(v){bestMem=Math.max(bestMem,+Store.get('850.'+SLUG+'.best')||0);if(v>bestMem){bestMem=v;Store.set('850.'+SLUG+'.best',String(v))}return bestMem}
 
 /* ---------- sound ---------- */
-const Snd={ac:null,muted:Store.get('850.mute')==='1',
-  on(){if(!this.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=this.ac=new AC(),m=this.out=a.createGain(),c=a.createDynamicsCompressor();m.gain.value=this.muted?0:1;m.connect(c);c.connect(a.destination);
+const Snd={ac:null,vol:1,muted:Store.get('850.mute')==='1',
+  on(){if(!this.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=this.ac=new AC(),m=this.out=a.createGain(),c=a.createDynamicsCompressor();m.gain.value=this.muted?0:this.vol;m.connect(c);c.connect(a.destination);
       this.mus=a.createGain();this.mus.gain.value=.5;this.mus.connect(m);
       const n=this.nb=a.createBuffer(1,a.sampleRate,a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
     if(this.ac.state!=='running'&&this.ac.state!=='closed')this.ac.resume().catch(()=>{})},
-  mute(m){this.muted=m;Store.set('850.mute',m?'1':'0');if(this.out)this.out.gain.value=m?0:1;if(Mus.a)Mus.a.muted=m},
+  mute(m){this.muted=m;Store.set('850.mute',m?'1':'0');this.volume(this.vol);Mus.volume(Mus.vol)},
+  volume(v){this.vol=v;if(this.out)this.out.gain.value=this.muted?0:v},
   tone(f,d,o){if(!this.ac)return;o=o||{};const a=this.ac,t=o.at||a.currentTime,s=a.createOscillator(),g=a.createGain();s.type=o.type||'triangle';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+d);
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.vol||.12,t+(o.a||.008));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(o.bus||this.out);s.start(t);s.stop(t+d+.03)},
   noise(d,o){if(!this.ac)return;o=o||{};const a=this.ac,t=o.at||a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;s.loop=true;f.type=o.type||'bandpass';f.Q.value=o.q||.8;f.frequency.setValueAtTime(o.f||900,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);
@@ -29,9 +30,13 @@ const Snd={ac:null,muted:Store.get('850.mute')==='1',
   sad(){[392,349,294].forEach((f,i)=>this.tone(f,.3,{vol:.1,at:this.ac&&this.ac.currentTime+i*.15}))}};
 /* small step sequencer. song={bpm,swing,bars:[{ch:[midi...],bass:'x..x....',lead:[..16 or null]}],voice,drums:{k,s,h}} */
 /* TRACK in config.js names an mp3 to play instead of the built-in tune; set it to '' for the tune */
-const Mus={id:0,play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const a=this.a=this.a||new Audio(TRACK);a.loop=true;a.volume=.42;a.muted=Snd.muted;
+const FIXVOL=(()=>{const a=new Audio();a.volume=.5;return a.volume!==.5})();
+const Mus={id:0,vol:1,
+  /* the player's own music volume, 0 to 1 */
+  volume(v){this.vol=v;if(this.a){this.a.muted=Snd.muted;this.a.volume=.42*v}if(this.g)this.g.gain.value=Snd.muted?0:.42*v;if(Snd.mus)Snd.mus.gain.value=.5*v},
+  play(song){this.stop();if(!Snd.ac)return;if(window.TRACK){const a=this.a=this.a||new Audio(TRACK);a.loop=true;a.volume=.42*this.vol;a.muted=Snd.muted;
       /* iPhones ignore volume on a song, which would drown the game sounds, so turn it down through the mixer instead */
-      if(!this.via&&a.volume>.9&&location.origin!=='null'){try{const n=Snd.ac.createMediaElementSource(a),g=Snd.ac.createGain();g.gain.value=.42;n.connect(g);g.connect(Snd.out);this.via=1}catch(e){this.via=1}}a.currentTime=0;a.playbackRate=1;a.play().catch(()=>{});return}let st=0,t=Snd.ac.currentTime+.1;const F=n=>440*2**((n-69)/12),bus=Snd.mus;this.rate=1;
+      if(!this.via&&FIXVOL&&location.origin!=='null'){try{const n=Snd.ac.createMediaElementSource(a),g=Snd.ac.createGain();g.gain.value=Snd.muted?0:.42*this.vol;n.connect(g);g.connect(Snd.ac.destination);this.g=g;this.via=1}catch(e){this.via=1}}a.currentTime=0;a.playbackRate=1;a.play().catch(()=>{});return}let st=0,t=Snd.ac.currentTime+.1;const F=n=>440*2**((n-69)/12),bus=Snd.mus;this.rate=1;
     const tick=()=>{if(Snd.ac.state!=='running'){t=Snd.ac.currentTime+.1;return}while(t<Snd.ac.currentTime+.25){const s16=60/(song.bpm*this.rate)/4,i=st%16,b=song.bars[(st>>4)%song.bars.length],at=t+(i%2?s16*(song.swing||0):0);
         const hit=(p)=>p&&p[i%p.length]!=='.';
         if(hit(song.k)){Snd.tone(120,.13,{type:'sine',to:45,vol:.3,at,bus})}if(hit(song.s))Snd.noise(.1,{f:1900,vol:.1,at,bus});if(hit(song.h))Snd.noise(.035,{f:7500,type:'highpass',vol:.045,at,bus});

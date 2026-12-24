@@ -17,12 +17,12 @@ const set = SONGS[slug] || { play: ['lobby-neon-marina', 'toss', 'lobby-high-sco
 const FULL = 0.42, LOW = 0.2;
 const el = new Audio();
 el.preload = 'auto';
-let list = 'play', at = Math.floor(Math.random() * set.play.length), level = LOW, want = false, gain = null, ctx = null, now = 0, timer = 0;
+let list = 'play', at = Math.floor(Math.random() * set.play.length), level = LOW, want = false, gain = null, ctx = null, now = 0, timer = 0, share = 1;
 
 /* iPhones ignore volume on audio elements, so there the song goes through a gain node */
 el.volume = 0.5;
 const fixedVolume = el.volume !== 0.5;
-const setLevel = v => { if (gain) gain.gain.value = v; else el.volume = v; };
+const setLevel = v => { v *= share; if (gain) gain.gain.value = v; else el.volume = v; };
 function fade(to) {
   level = to;
   clearInterval(timer);
@@ -61,5 +61,6 @@ if (typeof Music !== 'undefined' && Music && Music.play && Music.stop) {
   Music.play = () => { pick(playing && set.boss ? 'boss' : 'play'); playing = true; fade(FULL); };
   Music.stop = () => { playing = false; fade(LOW); };
 } else level = 0.3;
-window.arcadeMusic = { get state() { return { src: el.src.split('/').pop(), paused: el.paused, time: el.currentTime, level }; } };
+/* the player's own music volume, 0 to 1 */
+window.arcadeMusic = { volume(v) { share = v; setLevel(now); }, get state() { return { src: el.src.split('/').pop(), paused: el.paused, time: el.currentTime, level }; } };
 }

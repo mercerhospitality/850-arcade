@@ -30,7 +30,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset
 .btn{font:600 19px Rubik,sans-serif;min-height:56px;padding:10px 32px;border-radius:14px;border:0;background:var(--go);color:#fff;cursor:pointer;touch-action:manipulation}
 @keyframes popin{0%{transform:scale(.9);opacity:0}}@keyframes bump{40%{transform:scale(1.18)}}
 @media(max-height:640px){.how svg{display:none}.overlay p{font-size:16px;margin-bottom:12px}.how{margin-bottom:12px}}
-@media(max-height:470px){.how{display:none}.big{font-size:40px}}
+@media(max-height:470px){.how{display:none}.big{font-size:40px;margin-bottom:4px}.hud{padding:4px 12px}.stat{display:flex;align-items:baseline;gap:8px;padding:3px 10px}.stat b{font-size:17px}.top{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}.top a,.snd{min-height:40px}.overlay{padding:8px 16px}.overlay>div{max-width:620px}.overlay h2{font-size:32px;margin-bottom:6px}.overlay p{font-size:15px;line-height:1.35;max-width:66ch;margin-bottom:10px}.btn{min-height:48px;padding:8px 30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
 /* tablets, upright or sideways */
