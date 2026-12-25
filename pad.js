@@ -13,8 +13,8 @@ const LAYOUT = {
   'gator-putt': { name: 'Gator Putt', arrows: true, keys: { a: 'k' }, help: { left: 'Aim', right: 'Aim', up: 'More power', down: 'Less power', a: 'Putt', start: 'Pause' } },
   'pier-pressure': { name: 'Pier Pressure', arrows: true, keys: { a: 'k', b: 'k', x: 'k' }, help: { a: 'Drop the line, grab fish', b: 'Grab fish', x: 'Grab fish', start: 'Pause' } },
   'kayak': { name: 'Bay Paddle', arrows: true, keys: { x: 'ArrowLeft', l: 'ArrowLeft', a: 'ArrowRight', r: 'ArrowRight' }, help: { x: 'Paddle left', l: 'Paddle left', a: 'Paddle right', r: 'Paddle right', start: 'Pause' } },
-  'kick': { name: 'Pub Kick', arrows: true, keys: { a: ' ', l: 'a', r: 'd' }, help: { a: 'Kick', l: 'Bend left', r: 'Bend right', start: 'Pause' } },
-  'latte': { name: 'Latte Art', arrows: true, keys: { a: ' ', x: 'Enter' }, help: { a: 'Hold to pour', x: 'Serve it', start: 'Pause' } },
+  'kick': { name: 'Pub Kick', arrows: true, keys: { a: ' ', l: 'a', r: 'd' }, help: { a: 'Kick (stick dives in goal)', l: 'Bend left', r: 'Bend right', start: 'Pause' } },
+  'latte': { name: 'Latte Art', arrows: true, keys: { a: ' ', x: 'Enter', y: 'f' }, help: { a: 'Hold to pour', x: 'Serve it, or next tool in Free pour', y: 'Finish a Free pour cup', start: 'Pause' } },
   'scoops': { name: 'Scoop Tower', arrows: true, keys: { a: ' ' }, help: { a: 'Eat a scoop', start: 'Pause' } },
   'delivery-rush': { name: 'Delivery Rush', keys: { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: 'w', rt: 'w', b: 's', lt: 's', x: 'Shift', r: 'Shift', y: 'e', l: 'h', start: 'p' }, help: { a: 'Gas', rt: 'Gas', b: 'Brake', lt: 'Brake', x: 'Drift', r: 'Drift', y: 'Boost', l: 'Horn', start: 'Pause' } },
 };

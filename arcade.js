@@ -118,7 +118,7 @@ function playSong() {
   if (song.paused) song.play().catch(() => { /* waits for the next tap */ });
 }
 $('music').onclick = () => { musicOn = !musicOn; put('music', musicOn ? 'on' : 'off'); label(); playSong(); };
-addEventListener('click', e => { if (!e.target.closest('#music, .card, #emb')) playSong(); });
+addEventListener('click', e => { if (!e.target.closest('#music, .card, .pin, #emb')) playSong(); });
 document.addEventListener('visibilitychange', () => { if (song) playSong(); });
 label();
 
