@@ -76,7 +76,7 @@ const NF=new Intl.NumberFormat(),num=n=>NF.format(n),SV={};
 function stat(id,v){if(SV[id]===v)return false;SV[id]=v;$(id).textContent=v;return true}
 function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const hide=()=>{$('ov').hidden=true};
-function gameOver(title,text,score){Mus.stop();const old=best(0),b=best(score),rec=score>old&&score>0;$('ovT').textContent=title;$('ovP').textContent=text+(rec?' That is a new best!':' Best so far: '+b.toLocaleString()+'.');const h=document.querySelector('.how');if(h)h.remove();let g=$('ovS');if(!g){g=document.createElement('div');g.id='ovS';g.className='big';$('ovP').before(g)}g.textContent=score.toLocaleString();$('go').textContent='Play again';$('ov').hidden=false;if(rec){confetti();Snd.chime()}else Snd.sad();
+function gameOver(title,text,score){Mus.stop();const old=best(0),b=best(score),rec=score>old&&score>0;$('ovT').textContent=title;$('ovP').textContent=text+(rec?' That is a new best!':' Best so far: '+b.toLocaleString()+'.');let g=$('ovS');if(!g){g=document.createElement('div');g.id='ovS';g.className='big';$('ovP').before(g)}g.textContent=score.toLocaleString();$('go').textContent='Play again';Goals.end();$('ov').hidden=false;if(rec){confetti();Snd.chime()}else Snd.sad();
   /* a thumb still tapping the game must not restart it by accident */
   $('go').disabled=true;setTimeout(()=>{$('go').disabled=false},600)}
 {const b=document.createElement('button');b.className='snd';b.id='snd';const set=()=>{b.textContent=Snd.muted?'♪ Off':'♪ On';b.setAttribute('aria-label',Snd.muted?'Turn sound on':'Turn sound off')};b.onclick=()=>{Snd.mute(!Snd.muted);set()};set();document.querySelector('.top').appendChild(b);
