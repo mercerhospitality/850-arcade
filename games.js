@@ -32,7 +32,7 @@ const GAMES = [
  },
  {
   "title": "Scoop Tower",
-  "place": "Drew's Ice Cream",
+  "place": "Drews Ice Cream",
   "blurb": "Catch falling scoops, balance the wobble and watch out for gulls.",
   "group": "standrews",
   "order": 4,
