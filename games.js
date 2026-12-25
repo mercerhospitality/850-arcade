@@ -93,7 +93,7 @@ const GAMES = [
  {
   "title": "Gator Putt",
   "place": "Front Beach Road",
-  "blurb": "Nine silly holes of mini golf with hungry gators. One to four players.",
+  "blurb": "Three courses of silly mini golf with hungry gators. One to four players.",
   "group": "850",
   "order": 6,
   "scoreLabel": "Points",

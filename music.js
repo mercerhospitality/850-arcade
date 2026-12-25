@@ -1,7 +1,7 @@
 /* Songs for the 850 games (made in Suno, files in music/). build.py adds this script to each game page.
    It starts on the first tap, follows the game's sound button and gets quieter between rounds.
    Games built on kit850.js have their synth tunes swapped for these; others just get a playlist. */
-{
+(() => { // a function, so a game can reuse any name in here
 const SONGS = {
   'florida-man': { play: ['spin-wheel', 'prep-2', 'catch'], boss: ['prep-revenge'] },
   'salty-st-andrews': { play: ['scratch-treasure', 'season-empire', 'build-destiny'], boss: ['rush-dungeon'] },
@@ -63,4 +63,4 @@ if (typeof Music !== 'undefined' && Music && Music.play && Music.stop) {
 } else level = 0.3;
 /* the player's own music volume, 0 to 1 */
 window.arcadeMusic = { volume(v) { share = v; setLevel(now); }, get state() { return { src: el.src.split('/').pop(), paused: el.paused, time: el.currentTime, level }; } };
-}
+})();

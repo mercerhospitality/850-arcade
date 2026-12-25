@@ -15,6 +15,7 @@ const POSE={
  up:{l:44,hy:17,an:[40,20],af:[60,40],ln:[34,-74],lf:[84,-4],w:70},
  roar:{l:-10,h:-14,an:[128,168],af:[112,160],ln:[-22,-24],lf:[26,6],w:170,ouch:1},win0:{l:-4,an:[150,178],af:[-24,52],ln:[-12,-12],lf:[12,6],w:178},win1:{l:-6,hy:-2,an:[164,190],af:[-20,58],ln:[-12,-12],lf:[12,6],w:186},
  grab:{l:14,hx:3,an:[62,98],af:[70,104],ln:[-24,-28],lf:[30,6],w:100},knee:{l:4,hx:4,an:[62,104],af:[70,108],ln:[96,-6],lf:[-8,-10],w:100},block:{l:-6,hy:3,an:[34,150],af:[52,160],ln:[-26,-34],lf:[34,2],w:165},
+ roll0:{l:52,hy:16,an:[60,110],af:[70,120],ln:[70,-50],lf:[84,-30],w:100},roll1:{l:58,hx:4,rot:80,gy:-25,an:[60,130],af:[70,140],ln:[96,-40],lf:[104,-30],w:100},roll2:{l:58,hx:8,rot:178,gy:-25,an:[60,130],af:[70,140],ln:[96,-40],lf:[104,-30],w:100},roll3:{l:56,hx:10,rot:276,gy:10,an:[60,130],af:[70,140],ln:[92,-40],lf:[100,-30],w:100},
  dash:{l:34,hx:6,an:[-50,-10],af:[70,90],ln:[-48,-70],lf:[60,0],w:80}
 };
 for(let i=0;i<8;i++){const p=i/8*6.283,s=Math.sin(p),c=Math.cos(p);POSE['walk'+i]={l:7,hy:Math.abs(c)*-1.6,an:[-s*24+8,70-s*18],af:[s*24+16,84+s*18],ln:[s*30,s*30-Math.max(0,c)*46-4],lf:[-s*30,-s*30-Math.max(0,-c)*46-4],w:130}}
@@ -114,7 +115,7 @@ function hat(x,c,ox,oy){const H=c.hat,a=H.c||'#fff',b=H.c2||shade(a.length===7?a
 /* one pose of one person */
 function render(c,pn,held){const P=POSE[pn],x=scratch(0,FW*SS,FH*SS);x.scale(SS,SS);const T=c.t||1,LL=19*T,AL=13.4*T,L=25*T,bl=c.b||1,lw=(c.fem?6.2:7.4)*(.75+bl*.25),aw=(c.fem?4.8:6)*(.7+bl*.3)*(c.arm||1);
   let hy=0;/* put the lower foot on the ground */const legEnd=(q)=>{const a=vec(q[0],LL),d=vec(q[1],LL);return[a[0]+d[0],a[1]+d[1]]};const air=pn==='jump'||pn==='jkick';
-  hy=P.rot?-(LL*2)*.0-14+(P.hy>20?6:-20):-(air?LL*1.9:Math.max(legEnd(P.ln)[1],legEnd(P.lf)[1]))-3;
+  hy=P.rot?-14+(P.gy!=null?P.gy:P.hy>20?6:-20):-(air?LL*1.9:Math.max(legEnd(P.ln)[1],legEnd(P.lf)[1]))-3;
   x.translate(FX+(P.hx||0),FY+hy+(P.rot?0:0));if(P.rot)x.rotate(P.rot*D2);
   const lean=P.l,top=vec(180-lean,L);
   const foot=(kx,ky,sa,far)=>{const F=c.foot||{},an=clamp(sa,-60,96),d=air||pn==='kick'||P.rot?an*.75:Math.max(-28,Math.min(0,an*.5));x.save();x.translate(kx,ky);x.rotate(-d*D2);const k=F.k||'flip',col=F.c||'#18b0a4';
