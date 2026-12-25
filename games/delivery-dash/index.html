@@ -134,6 +134,13 @@ table.board .fl{display:inline-flex;width:16px;height:11px;margin-right:7px;vert
 .swatch i{position:absolute;right:0;bottom:0;width:45%;height:45%}
 .swatch.on{border-color:var(--paper)}
 
+/* postcards */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.pcard{background:#fffbe8;color:#23252c;padding:7px 7px 9px;border-radius:3px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pcard canvas{width:100%;aspect-ratio:112/78;image-rendering:pixelated;display:block;margin-bottom:4px}
+.pcard b{font-family:var(--disp);font-weight:800;font-size:20px;line-height:1;text-transform:uppercase}.pcard span{font-size:13px;line-height:1.25;font-weight:500;color:#555a66}
+.pcard.no{background:rgba(27,30,40,.9);color:var(--paper);outline:1px solid var(--line)}.pcard.no span{color:var(--mute)}
+
 /* settings */
 .set{display:flex;flex-direction:column;gap:2px;max-width:620px;margin:0 auto;width:100%}
 .opt{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:52px;box-sizing:border-box}
@@ -197,6 +204,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 .pn{background:rgba(13,15,21,.82);border-radius:4px;border:2px solid var(--c,#fff);color:var(--c,#fff);display:flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;font-family:var(--disp);font-weight:900;font-size:34px;line-height:1;text-transform:uppercase;white-space:nowrap}
 .pn svg{width:44px;height:44px;flex:none}
 .pn small{font-family:var(--pix);font-size:9px;font-weight:400;display:block;color:var(--paper);letter-spacing:.04em}
+.pn.w{font-size:26px}
 .pn.nx{transform:scale(.72);transform-origin:left top;opacity:.75}
 #h-count{position:absolute;left:0;right:0;top:26%;text-align:center;font-family:var(--disp);font-weight:900;font-size:clamp(120px,40vw,240px);line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.35)}
 #h-count.go{color:var(--good)}
@@ -222,8 +230,8 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 #touch.auto #t-hb{right:calc(var(--gr) + 15px);bottom:calc(var(--sb) + 138px)}
 @media (max-height:480px){.tb{width:76px;height:76px}#t-right{left:calc(var(--gl) + 88px)}#t-brake{right:calc(var(--gr) + 88px);bottom:calc(var(--sb) + 18px)}#t-gas,#t-left,#t-right{bottom:calc(var(--sb) + 18px)}#t-hb{right:calc(var(--gr) + 94px);bottom:calc(var(--sb) + 104px);width:64px;height:64px}#touch.auto #t-brake{width:84px;height:84px;bottom:calc(var(--sb) + 18px)}#touch.auto #t-hb{right:calc(var(--gr) + 12px);bottom:calc(var(--sb) + 112px)}#h-map{display:none}}
 @media (max-width:420px){#touch:not(.auto) .tb{width:78px;height:78px}#touch:not(.auto) #t-right{left:calc(var(--gl) + 84px)}#touch:not(.auto) #t-brake{right:calc(var(--gr) + 86px)}#touch:not(.auto) #t-hb{right:calc(var(--gr) + 92px);bottom:calc(var(--sb) + 118px);width:66px;height:66px}}
-@media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
-@media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
+@media (max-width:420px){#h-time,#h-speed{font-size:34px}.pn{font-size:28px}.pn.w{font-size:22px}.pn svg{width:36px;height:36px}#h-notes{top:calc(var(--st) + 112px)}#h-reset{right:auto;left:var(--gl);top:calc(var(--st) + 112px);height:40px}#h-map{top:calc(var(--st) + 172px)}}
+@media (max-height:480px) and (orientation:landscape){#s-title{flex-direction:row;align-items:flex-end;gap:20px}.logo{padding-top:16px;padding-bottom:calc(18px + var(--sb));flex:1;min-width:0;align-self:flex-start}.logo h1{font-size:clamp(56px,30vh,120px)}.logo p{font-size:14px;margin-top:8px}.logo .dust i:nth-child(1){width:22vw}.tmenu{max-width:360px;padding-left:0}.tmenu .btn.go{font-size:28px;min-height:58px}.rtime .big{font-size:56px}.rtime{padding:8px 14px 10px}}
 /* tablets: bigger gauges, and pads sized and raised to where a thumb rests when holding one */
 @media (pointer:coarse) and (min-width:600px) and (min-height:600px){
 :root{--gl:max(24px,env(safe-area-inset-left,0px));--gr:max(24px,env(safe-area-inset-right,0px));--pb:calc(var(--sb) + max(30px,9vh))}
@@ -1439,20 +1447,21 @@ function vPylon(o) {
   for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) { const ch = ic.p[r][c]; if (ch === '.') continue; for (const y of [0, 3]) v.set(2 + c, y, 32 - r, ic.k[ch], 2); }
   return v;
 }
+// Slice House, St. Andy's, Amavida, FINNS, Hunt's, Drews and Uncle Ernie's are real St. Andrews places, in their real colors. The rest are made up.
 const SHOPS = {
-  slice: { name: 'Slice House', icon: 'pizza', wall: 0xf2e8d2, trim: 0xa8432e, awn: 0xf06a1e, roof: 0x6a6a72, brick: 1 },
+  slice: { name: 'Slice House', icon: 'pizza', wall: 0xa8382e, trim: 0x1c1a1c, awn: 0x1c1a1c, awn2: 0xd6322b, roof: 0x8f949c, brick: 1 },
   biscuit: { name: 'Lakeside Biscuit Barn', icon: 'chicken', wall: 0xb8453a, trim: 0xf5f1e6, awn: 0xf6c62c, roof: 0x5a5a62 },
   donut: { name: 'Deer Point Donuts', icon: 'donut', wall: 0xf8e6ee, trim: 0xd96a9a, awn: 0xf29ab8, roof: 0x7a7a82 },
-  burger: { name: 'Bennett Burger Shack', icon: 'burger', wall: 0xe8d8b0, trim: 0x2a5a8a, awn: 0xd9372e, roof: 0x6a6a72 },
+  burger: { name: "St. Andy's Sports Pub", icon: 'burger', wall: 0xa85038, trim: 0xf1e6cc, awn: 0x1f5a3a, roof: 0x5a5a62, brick: 1 },
   bbq: { name: 'Two Church BBQ', icon: 'bbq', wall: 0x8a5a3a, trim: 0x2a2a30, awn: 0xd9372e, awn2: 0x2a2a30, roof: 0x4a4a52 },
-  coffee: { name: 'Ridge Top Coffee', icon: 'coffee', wall: 0x2f5a4a, trim: 0xf5f1e6, awn: 0x2f5a4a, roof: 0x5a5a62 },
-  taco: { name: 'Taquería La Arcilla', icon: 'taco', wall: 0x3aa8a0, trim: 0xf6c62c, awn: 0xd9483b, awn2: 0xf6c62c, roof: 0x6a6a72 },
-  shrimp: { name: 'Creekside Shrimp Shack', icon: 'shrimp', wall: 0xd8eef2, trim: 0x2a6a9a, awn: 0x2a6a9a, roof: 0x7a7a82 },
+  coffee: { name: 'Amavida Coffee', icon: 'coffee', wall: 0xd8bf98, trim: 0xf7f2e6, awn: 0xe8772c, awn2: 0xe8772c, roof: 0x8a8378 },
+  taco: { name: 'FINNS', icon: 'taco', wall: 0x9c3228, trim: 0x34b0ac, awn: 0x34b0ac, awn2: 0xf6e8c0, roof: 0xb89a62 },
+  shrimp: { name: "Hunt's Oyster Bar", icon: 'shrimp', wall: 0xf7c81e, trim: 0xf7f4ea, awn: 0x1d2f5c, roof: 0x1d2f5c },
   smoke: { name: 'Cowpen Smokehouse', icon: 'bbq', wall: 0x6a4a34, trim: 0xf6c62c, awn: 0x2a2a30, awn2: 0xf6c62c, roof: 0x4a4a52, brick: 1 },
-  snow: { name: 'Sugar Sand Sno-Balls', icon: 'cone', wall: 0xbfe6f2, trim: 0xf08aa8, awn: 0x49b8d8, roof: 0x8a8a92 },
+  snow: { name: 'Drews Ice Cream', icon: 'cone', wall: 0xcfc3ac, trim: 0xf7f7f2, awn: 0x1f78d8, roof: 0x7d8790 },
   sushi: { name: 'Sinkhole Sushi', icon: 'sushi', wall: 0x2a2a30, trim: 0xd9372e, awn: 0xd9372e, awn2: 0x2a2a30, roof: 0x5a5a62 },
   diner: { name: 'Scrub Jay Diner', icon: 'coffee', wall: 0xe6e8ee, trim: 0x49b8d8, awn: 0xd9372e, roof: 0x8a8a92 },
-  boil: { name: 'Bayou Boil', icon: 'shrimp', wall: 0x5a7a4a, trim: 0xf6c62c, awn: 0xf08a5a, roof: 0x4a4a52 },
+  boil: { name: "Uncle Ernie's", icon: 'shrimp', wall: 0xf0d35c, trim: 0xd4d8da, awn: 0xd4d8da, awn2: 0xf0d35c, roof: 0x8f979e },
   wings: { name: 'Black Bayou Wings', icon: 'chicken', wall: 0x2a2a30, trim: 0xf08a2c, awn: 0xf08a2c, awn2: 0x2a2a30, roof: 0x4a4a52 },
   beachsushi: { name: 'Sea Oats Sushi', icon: 'sushi', wall: 0xf2ead2, trim: 0x2a94a4, awn: 0x2a94a4, roof: 0x7a7a82 },
   beachtaco: { name: 'Canal Street Tacos', icon: 'taco', wall: 0xf6c62c, trim: 0x2a94a4, awn: 0xe0609a, awn2: 0xf5f1e6, roof: 0x6a6a72 },
@@ -1464,6 +1473,241 @@ for (const id in SHOPS) {
   const s = SHOPS[id];
   def('shop_' + id, { N: 96, col: [29, 15], night: true }, (n) => vShop(s, n));
   def('pylon_' + id, { N: 48, col: 1.6 }, () => vPylon(s));
+}
+
+// ==== 16_sights.js ====
+// ---------- roadside sights ----------
+// One per run. Each has a postcard standing at the edge of the road beside it. Models face +y, toward the road.
+const WATER_V = speck([[0x2a7a8a, 3], [0x3a94a4, 5], [0x6ac4cc, 2]], 71);
+function vRooster() { // tall painted rooster on a trailer of a base
+  const v = new Vox(34, 18, 48), W = speck([[0xf5f1e6, 6], [0xe2dac4, 2]], 5);
+  v.box(4, 3, 0, 30, 15, 3, 0x8a8a90); v.box(5, 14, 0, 29, 16, 3, 0xd9372e);
+  for (const x of [13, 19]) v.box(x, 8, 3, x + 2, 10, 13, 0xf0a030);
+  v.ell(16, 9, 20, 10, 7, 9, W);
+  v.cyl(22, 9, 24, 36, 4, W); v.ell(22, 9, 37, 5, 5, 5, W);
+  for (let k = 0; k < 4; k++) v.ell(5 + k, 9, 25 + k * 3, 2.5, 2.5, 6, [0x2a7a5a, 0x1f5a8a, 0xd9372e, 0x2a7a5a][k]);
+  v.box(18, 8, 41, 27, 10, 44, 0xd9372e); for (const x of [18, 21, 24]) v.box(x, 8, 44, x + 2, 10, 47, 0xd9372e);
+  v.box(27, 7, 35, 32, 11, 38, 0xf0a030); v.box(26, 8, 31, 28, 10, 35, 0xd9372e);
+  v.box(24, 13, 38, 26, 15, 40, 0x1b1b20); v.box(24, 3, 38, 26, 5, 40, 0x1b1b20);
+  v.ell(13, 15, 20, 6, 2, 5, 0xd8c8a0);
+  return v;
+}
+function vPeanut() {
+  const S = speck([[0xd8a85a, 6], [0xc08a40, 3], [0xe8c07a, 2]], 9), v = new Vox(38, 18, 24);
+  v.box(8, 5, 0, 12, 13, 5, 0x6a4a30); v.box(26, 5, 0, 30, 13, 5, 0x6a4a30);
+  v.ell(11, 9, 12, 10, 7, 8, S); v.ell(27, 9, 12, 10, 7, 8, S); v.ell(19, 9, 12, 6, 5, 6, S);
+  for (let x = 2; x < 36; x += 5) for (let z = 5; z < 20; z++) for (const y of [2, 3, 14, 15, 16]) if (v.get(x, y, z)) v.set(x, y, z, 0xa87434);
+  v.box(12, 16, 0, 27, 18, 5, 0xf5f1e6, 3); v.box(14, 17, 2, 25, 18, 4, 0xd9372e, 3);
+  return v;
+}
+function vWaterTower(n) {
+  const v = new Vox(28, 28, 58), W = speck([[0xe8eef2, 7], [0xd0dae2, 2]], 3);
+  for (const [x, y] of [[6, 6], [21, 6], [6, 21], [21, 21]]) v.box(x, y, 0, x + 1.5, y + 1.5, 36, 0x9aa4ae);
+  for (const z of [11, 23]) { v.box(6, 6, z, 22, 7, z + 1, 0x9aa4ae); v.box(6, 21, z, 22, 22, z + 1, 0x9aa4ae); v.box(6, 6, z, 7, 22, z + 1, 0x9aa4ae); v.box(21, 6, z, 22, 22, z + 1, 0x9aa4ae); }
+  v.cyl(14, 14, 0, 36, 1.8, 0xb8c0c8);
+  v.cyl(14, 14, 34, 38, t => 7 + t * 5, W); v.cyl(14, 14, 38, 49, 12, (x, y, z) => z === 38 ? 0x8a949e : z > 41 && z < 46 ? 0x2f7fb0 : W(x, y, z)); v.cyl(14, 14, 49, 55, t => 12 - t * 10, 0x2f7fb0);
+  v.box(13, 13, 55, 15, 15, 57, 0xd9372e, n ? 2 : 1);
+  return v;
+}
+function vFireTower(n) {
+  const v = new Vox(24, 24, 60), M = 0x8a949c, D = 0x6a747c;
+  for (let z = 0; z < 44; z++) { const o = Math.round(z / 44 * 6); for (const [x, y] of [[o, o], [22 - o, o], [o, 22 - o], [22 - o, 22 - o]]) v.box(x, y, z, x + 2, y + 2, z + 1, M);
+    if (z % 11 === 0 && z) { v.box(o, o, z, 24 - o, o + 1, z + 1, D); v.box(o, 23 - o, z, 24 - o, 24 - o, z + 1, D); v.box(o, o, z, o + 1, 24 - o, z + 1, D); v.box(23 - o, o, z, 24 - o, 24 - o, z + 1, D); } }
+  for (let z = 0; z < 44; z++) { const k = z % 22, x = 7 + (k < 11 ? k : 22 - k) * 0.9; v.box(x, 11, z, x + 3, 13, z + 1, 0xa87c4a); } // stairs
+  v.box(4, 4, 43, 20, 20, 44, 0x8a6240); v.box(6, 6, 44, 18, 18, 52, (x, y, z) => z > 46 && z < 50 && (x + y) % 4 ? (n ? 0xffd77a : 0x2c3d57) : 0xe8e4d8, 1);
+  for (let k = 0; k < 6; k++) v.box(4 + k, 4 + k, 52 + k, 20 - k, 20 - k, 53 + k, 0xb8453a);
+  return v;
+}
+function vBarn(n) {
+  const v = vHouse({ w: 38, d: 24, wallH: 13, roof: 'gable', wall: 0xa8342c, trim: 0xf2efe6, band: 1, roofC: 0x7a828a, door: 0xf2efe6, seed: 61, floors: 1 }, n);
+  v.box(14, 24, 0, 26, 25, 10, (x, y, z) => x === 14 || x === 25 || z === 9 || Math.abs((x - 14) - z) < 1 || Math.abs((25 - x) - z) < 1 ? 0xf2efe6 : 0x8a2a24, 3);
+  return v;
+}
+function vWindmill() {
+  const v = new Vox(30, 14, 56), M = 0x9aa4ac;
+  for (let z = 0; z < 40; z++) { const o = Math.round(z / 40 * 4); for (const [x, y] of [[10 + o, 1 + o], [19 - o, 1 + o], [10 + o, 10 - o], [19 - o, 10 - o]]) v.set(x, y, z, M); if (z % 8 === 0) v.box(10 + o, 1 + o, z, 20 - o, 11 - o, z + 1, 0x7a848c); }
+  v.box(13, 1, 39, 17, 11, 42, 0x7a848c); v.box(14, 0, 40, 16, 2, 44, 0xd9372e);
+  for (let a = 0; a < 12; a++) { const c = Math.cos(a * TAU / 12), s = Math.sin(a * TAU / 12); for (let r = 2; r < 13; r++) for (const w of [0, 1]) v.set(Math.round(15 + c * r - s * w * r * 0.16), 11, Math.round(41 + s * r + c * w * r * 0.16), r > 10 ? 0xd9372e : 0xe8eef2, 3); }
+  v.ell(15, 11.5, 41, 2, 1.5, 2, 0xf6c62c);
+  v.cyl(5, 7, 0, 4, 5, (x, y, z) => z === 3 && Math.hypot(x - 4.5, y - 6.5) < 4 ? WATER_V(x, y, z) : 0x8a949c); // stock tank
+  return v;
+}
+function vBigCow() {
+  const v = new Vox(48, 20, 38), P = (x, y, z) => hashf(x >> 3, z >> 3, (y >> 3) + 5) < 0.42 ? 0x2a2624 : 0xf5f1e6;
+  for (const [x, y] of [[8, 4], [8, 13], [30, 4], [30, 13]]) { v.box(x, y, 0, x + 4, y + 4, 14, P); v.box(x, y, 0, x + 4, y + 4, 3, 0x2a2624); }
+  v.box(5, 3, 13, 36, 18, 27, P); v.box(14, 6, 10, 22, 14, 13, 0xf0a8b0);
+  v.box(33, 6, 22, 40, 15, 32, P); v.box(38, 5, 24, 45, 16, 33, 0xf5f1e6); v.box(44, 6, 23, 48, 15, 28, 0xf0a8b0);
+  v.box(46, 8, 25, 48, 10, 26, 0x2a2624); v.box(46, 12, 25, 48, 14, 26, 0x2a2624);
+  for (const y of [3, 15]) v.box(38, y, 30, 41, y + 3, 32, 0x2a2624); for (const y of [4, 15]) v.box(40, y + (y > 9 ? 1 : 0), 33, 42, y + 2, 37, 0xd8c8a0);
+  v.box(42, 4, 28, 44, 6, 30, 0x1b1b20); v.box(42, 15, 28, 44, 17, 30, 0x1b1b20); v.box(3, 9, 14, 5, 11, 26, 0x2a2624);
+  v.box(34, 5, 20, 38, 16, 22, 0xd9372e); v.box(36, 9, 17, 39, 12, 20, 0xf6c62c);
+  return v;
+}
+function vBigCone(n) {
+  const v = new Vox(24, 24, 52);
+  v.box(4, 4, 0, 20, 20, 3, 0x8a8a90); v.box(3, 21, 0, 21, 23, 6, 0xf5f1e6, 3); v.box(5, 22, 2, 19, 23, 4, 0x2f7fd8, 3);
+  v.cyl(12, 12, 3, 26, t => 2 + t * 7, (x, y, z) => (x + y + z) % 5 === 0 || (x - y + z + 40) % 5 === 0 ? 0xa8743a : 0xd9a050);
+  v.cyl(12, 12, 26, 29, 10, 0xc08a40);
+  v.ell(12, 12, 33, 10, 10, 7, speck([[0xf6b0c8, 6], [0xffd0e0, 2]], 2)); v.ell(12, 12, 41, 7.5, 7.5, 6, speck([[0xfff6e0, 6], [0xf0e0c0, 2]], 3)); v.ell(12, 12, 48, 2.5, 2.5, 2.5, 0xd9372e, n ? 2 : 1);
+  return v;
+}
+// a pool of clear water in a rim of sand and trees, with a boardwalk or dock out over it
+function vSpring(o) {
+  const v = new Vox(60, 44, 16), cx = 30, cy = 22;
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 60; x++) {
+    const d = Math.hypot((x - cx) / 29, (y - cy) / 21) + (hashf(x >> 2, y >> 2, 4) - 0.5) * 0.06; if (d > 1) continue;
+    v.set(x, y, 0, d > 0.86 ? (hashf(x, y, 2) < 0.5 ? 0xe8dcb8 : 0xd8caa0) : d > 0.5 ? (hashf(x, y, 3) < 0.12 ? 0x9ae4e0 : 0x4ab4b8) : d > 0.24 ? (hashf(x, y, 3) < 0.1 ? 0x7ad4dc : 0x2a92a4) : 0x145a78, 3);
+  }
+  if (o.dock) { v.box(27, 26, 2, 32, 44, 3, (x, y) => y % 3 ? 0xa87c4a : 0x8a6240); v.box(22, 18, 2, 38, 27, 3, (x, y) => y % 3 ? 0xa87c4a : 0x8a6240); for (const [x, y] of [[22, 18], [37, 18], [22, 26], [37, 26]]) v.box(x, y, 0, x + 1, y + 1, 6, 0x6a4a30); }
+  else { // boardwalk and steps down
+    v.box(4, 34, 2, 56, 39, 3, (x) => x % 3 ? 0xb88c58 : 0x93704a); for (let x = 4; x < 56; x += 6) { v.box(x, 34, 3, x + 1, 35, 6, 0x7a5a3c); v.box(x, 38, 0, x + 1, 39, 6, 0x7a5a3c); } v.box(4, 34, 5, 24, 35, 6, 0x93704a); v.box(35, 34, 5, 56, 35, 6, 0x93704a);
+    for (let k = 0; k < 4; k++) v.box(26, 30 - k * 2, 2 - (k >> 1), 34, 34 - k * 2, 3 - (k >> 1), 0xa87c4a);
+  }
+  if (o.canoe) for (const [x, y, c] of [[8, 20, 0xd9372e], [42, 13, 0x3fa66b]]) for (let k = 0; k < 14; k++) { const w = k < 2 || k > 11 ? 1 : 2; v.box(x + k, y - w, 1, x + k + 1, y + w, 3, c); if (w > 1) v.box(x + k, y - 1, 2, x + k + 1, y + 1, 3, 0x8a6240); }
+  if (o.swim) for (const [x, y, c] of [[18, 16, 0xf6c62c], [40, 20, 0xe0609a]]) { v.cyl(x, y, 1, 2, 3.4, c); v.box(x - 1, y - 1, 1, x + 1, y + 1, 4, 0xc88a5a); }
+  return v;
+}
+function vDam() {
+  const v = new Vox(64, 26, 18);
+  v.box(0, 0, 0, 64, 12, 6, WATER_V, 3); v.box(0, 18, 0, 64, 26, 1, (x, y, z) => hashf(x, y, 8) < 0.35 ? 0xf0f8fa : WATER_V(x, y, z), 3);
+  v.box(0, 11, 0, 64, 18, 10, (x, y, z) => (x % 9 === 0) ? 0x9a9a94 : 0xb8b6ac);
+  for (let g = 5; g < 60; g += 9) for (let x = g; x < g + 5; x++) for (let z = 1; z < 8; z++) v.set(x, 17, z, hashf(x, z, 3) < 0.6 ? 0xf0f8fa : 0x8ad0dc, 3); // spillway
+  for (let x = 0; x < 64; x += 3) v.box(x, 17, 10, x + 1, 18, 13, 0x6a747c); v.box(0, 17, 12, 64, 18, 13, 0x8a949c);
+  v.box(28, 11, 10, 36, 17, 16, 0xe8dcc0); v.box(27, 10, 16, 37, 18, 17, 0xb8453a);
+  return v;
+}
+function vLighthouse(n) { // Cape San Blas: a white iron skeleton around a slim stair tube, with a black lantern room
+  const v = new Vox(26, 26, 72), W = 0xf5f5f0;
+  for (let z = 0; z < 52; z++) { const o = Math.round(z / 52 * 7); for (const [x, y] of [[o, o], [24 - o, o], [o, 24 - o], [24 - o, 24 - o]]) v.box(x, y, z, x + 2, y + 2, z + 1, W);
+    if (z % 13 === 12) { v.box(o, o, z, 26 - o, o + 1, z + 1, 0xd0d4d4); v.box(o, 25 - o, z, 26 - o, 26 - o, z + 1, 0xd0d4d4); v.box(o, o, z, o + 1, 26 - o, z + 1, 0xd0d4d4); v.box(25 - o, o, z, 26 - o, 26 - o, z + 1, 0xd0d4d4); } }
+  v.cyl(13, 13, 0, 54, 2.8, W); v.box(11, 15, 0, 15, 17, 5, 0x2a2a30);
+  v.cyl(13, 13, 52, 54, 8.5, 0x2a2a30); v.cyl(13, 13, 54, 57, 4.5, 0x2a2a30); v.cyl(13, 13, 57, 62, 4.4, (x, y) => (x + y) % 4 === 0 ? 0x2a2a30 : 0xfff0a8, 2); v.cyl(13, 13, 62, 67, t => 5.6 - t * 5, 0x2a2a30); v.box(12, 12, 67, 14, 14, 70, 0x2a2a30);
+  return v;
+}
+function vCanal() { // boats tied up along a dock
+  const v = new Vox(60, 30, 24);
+  v.box(0, 0, 0, 60, 24, 1, WATER_V, 3); v.box(0, 23, 0, 60, 29, 3, (x) => x % 3 ? 0xb88c58 : 0x93704a);
+  for (let x = 1; x < 60; x += 14) v.box(x, 22, 0, x + 2, 24, 8, 0x6a4a30);
+  for (const [x, c, t] of [[4, 0xf5f5f0, 0x2f7fd8], [23, 0xf6e6a8, 0xd9372e], [42, 0xbfe0e0, 0xf5f5f0]]) {
+    for (let y = 2; y < 21; y++) { const w = y < 7 ? 2 + (y - 2) * 0.7 : 6; v.box(8 + x - w, y, 1, 8 + x + w, y + 1, 4, c); v.box(8 + x - w + 1, y, 3, 8 + x + w - 1, y + 1, 4, 0xd8d0bc); }
+    v.box(x + 5, 10, 4, x + 11, 14, 8, c); v.box(x + 5, 9, 6, x + 11, 10, 8, 0x2c3d57); for (const xx of [x + 4, x + 11]) for (const y of [9, 15]) v.box(xx, y, 4, xx + 1, y + 1, 12, 0xb8bcc4); v.box(x + 3, 8, 12, x + 13, 17, 13, t); v.box(x + 7, 20, 2, x + 9, 22, 6, 0x2a2a30);
+  }
+  return v;
+}
+function vTurtle() {
+  const v = new Vox(42, 34, 18), S = (x, y, z) => ((x % 7 === 0) || (y % 7 === 0)) ? 0x4a6a34 : (z > 9 ? 0x8ab060 : 0x6f9a4a), K = speck([[0xb8cc84, 5], [0x8aa858, 2]], 6);
+  v.ell(20, 17, 4, 14, 12, 11, S); v.box(7, 6, 0, 33, 28, 3, 0xe8dcb0);
+  v.ell(36, 17, 7, 5, 4, 5, K); v.box(38, 13, 8, 40, 14, 10, 0x1b1b20); v.box(38, 20, 8, 40, 21, 10, 0x1b1b20);
+  for (const s of [-1, 1]) { for (let k = 0; k < 12; k++) v.box(30 - k * 0.8, 17 + s * (10 + k * 0.6) - 1, 1, 34 - k * 0.6, 17 + s * (10 + k * 0.6) + 2, 3, K); v.ell(8, 17 + s * 10, 2, 5, 3, 2, K); }
+  return v;
+}
+function vControlTower(n) {
+  const v = new Vox(48, 26, 60), C = 0xd8d2c4;
+  v.box(2, 4, 0, 46, 22, 9, (x, y, z) => z > 2 && z < 7 && (y === 21 || y === 4) && x % 6 ? (n ? 0xffd77a : 0x3a5a78) : 0xe8e4d8, 1); v.box(1, 3, 9, 47, 23, 10, 0x8a949c);
+  v.box(18, 8, 10, 30, 20, 42, (x, y, z) => (x > 22 && x < 26) ? 0x3a5a78 : C); v.cyl(24, 14, 42, 45, t => 7 + t * 3, 0xb8b2a4);
+  v.cyl(24, 14, 45, 51, 10, (x, y, z) => z === 45 ? C : (x + y) % 6 === 0 ? 0xe8e4d8 : n ? 0xaef0ff : 0x3a7a98, n ? 2 : 1); v.cyl(24, 14, 51, 53, 11, 0xe8e4d8); v.box(23, 13, 53, 25, 15, 59, 0x9aa4ac); v.box(23, 13, 58, 25, 15, 60, 0xff5a3a, 2);
+  return v;
+}
+function vMill() {
+  const h = vHouse({ w: 24, d: 18, wallH: 13, roof: 'gable', wall: 0x7a5a40, trim: 0x5a4030, band: 1, roofC: 0x4a4a52, door: 0x3a2a22, timber: 0x4a3426, seed: 63 }, false), v = new Vox(46, 24, 32);
+  for (let i = 0; i < h.c.length; i++) if (h.f[i]) v.set(i % h.sx, Math.floor(i / h.sx) % h.sy, Math.floor(i / (h.sx * h.sy)), h.c[i], h.f[i]);
+  v.box(26, 0, 0, 46, 24, 1, WATER_V, 3); v.box(1, 1, 0, 9, 3, 12, 0x2a2624); // one scorched corner
+  for (let a = 0; a < 48; a++) { const c = Math.cos(a * TAU / 48), s = Math.sin(a * TAU / 48); for (let y = 8; y < 14; y++) { for (const r of [10, 11]) v.set(35 + c * r, y, 11 + s * r, a % 4 === 0 ? 0x5a4030 : 0x93704a); if (a % 6 === 0) for (let r = 0; r < 10; r++) if (y === 8 || y === 13) v.set(35 + c * r, y, 11 + s * r, 0x7a5a3c); } }
+  v.box(26, 10, 10, 44, 12, 12, 0x4a4a52);
+  return v;
+}
+function vShrimpBoat(n) { // up on blocks in somebody's yard
+  const v = new Vox(60, 20, 52);
+  for (const x of [12, 28, 42]) v.box(x, 4, 0, x + 3, 16, 5, 0x8a6240);
+  for (let x = 2; x < 58; x++) { const w = x > 42 ? 8 - (x - 42) * 0.5 : 8, z0 = x > 44 ? 5 + ((x - 44) >> 2) : 5, z1 = 14 + (x > 40 ? (x - 40) >> 2 : 0); v.box(x, 10 - w, z0, x + 1, 10 + w, z1, (a, b, z) => z < 8 ? 0xa8342c : z > z1 - 2 ? 0x2f7fb0 : 0xf5f1e6); v.box(x, 11 - w, z1 - 1, x + 1, 9 + w, z1, 0xc8a878); }
+  v.box(30, 4, 14, 44, 16, 24, (x, y, z) => z > 18 && z < 22 && (x + y) % 5 ? (n ? 0xffd77a : 0x2c3d57) : 0xf5f1e6); v.box(28, 3, 24, 46, 17, 25, 0x2f7fb0);
+  v.box(26, 9, 14, 28, 11, 48, 0x8a6240); for (const s of [-1, 1]) v.line(27, 10, 20, 8, 10 + s * 9, 44, 0x8a6240);
+  v.line(27, 10, 47, 56, 10, 18, 0x4a4a52); v.line(27, 10, 47, 3, 10, 14, 0x4a4a52);
+  for (let k = 0; k < 9; k++) v.set(29 + k * 3, 10, 45 - k * 3, [0xffd23f, 0xff5a5a, 0x5ad0ff][k % 3], 2);
+  return v;
+}
+function vDome(n) {
+  const v = new Vox(34, 30, 30);
+  v.cyl(15, 15, 0, 11, 12, (x, y, z) => z === 10 ? 0x8a949c : 0xe8e4d8); v.box(12, 26, 0, 18, 28, 7, 0x2f5a8a);
+  v.ell(15, 15, 11, 12, 12, 12, 0xc8d0d8); for (let z = 11; z < 24; z++) v.box(17, 13, z, 30, 17, z + 1, (x, y, zz) => v.get(x, y, zz) ? (n ? 0x7a5ae0 : 0x2c3d57) : -1, n ? 2 : 1);
+  v.line(16, 15, 16, 30, 15, 26, 0xf5f1e6); v.line(16, 14, 16, 30, 14, 26, 0xd9372e); v.line(16, 15, 17, 30, 15, 27, 0xf5f1e6);
+  return v;
+}
+function vBigGator() {
+  const v = new Vox(62, 22, 20), G = speck([[0x4a7a3a, 5], [0x3a6430, 3], [0x5f9448, 2]], 8);
+  for (let x = 0; x < 24; x++) { const r = 1 + x * 0.24; v.box(x, 11 - r, 1, x + 1, 11 + r, 3 + x * 0.32, G); }
+  v.box(22, 3, 2, 42, 19, 11, G); v.box(24, 5, 11, 40, 17, 12, G);
+  v.box(42, 4, 2, 60, 18, 5, G); v.box(42, 5, 4, 59, 17, 5, 0xe0607a);
+  for (let k = 0; k < 18; k++) { const z = 8 + (k * 0.42 | 0); v.box(42 + k, 4, z, 43 + k, 18, z + 3, G); if (k % 3 === 0) for (const y of [4, 17]) { v.set(42 + k, y, z - 1, 0xffffff); v.set(42 + k, y, 5, 0xffffff); } }
+  for (const y of [5, 14]) { v.box(42, y, 11, 46, y + 3, 15, 0xf6e05a); v.box(44, y + 1, 13, 47, y + 2, 15, 0x1b1b20); }
+  for (let x = 4; x < 42; x += 4) v.box(x, 10, 4 + Math.min(8, x * 0.33), x + 2, 12, 6 + Math.min(8, x * 0.33), 0x2f5228);
+  for (const x of [23, 36]) for (const y of [0, 18]) { v.box(x, y, 0, x + 5, y + 4, 5, G); v.box(x + 4, y, 0, x + 6, y + 4, 2, 0xe8e4d0); }
+  return v;
+}
+function vFishCamp(n) {
+  const v = new Vox(50, 28, 26), R = [0xd9372e, 0xf6c62c, 0x2f7fd8];
+  v.box(0, 0, 0, 50, 10, 1, WATER_V, 3); v.box(2, 8, 2, 48, 26, 3, (x) => x % 3 ? 0xa87c4a : 0x8a6240); for (let x = 3; x < 48; x += 9) for (const y of [8, 25]) v.box(x, y, 0, x + 2, y + 1, 5, 0x6a4a30);
+  v.box(12, 10, 3, 40, 21, 13, (x, y, z) => z % 3 === 0 ? 0x5f8a94 : (z > 6 && z < 10 && x % 7 > 3 && y === 20) ? (n ? 0xffd77a : 0x2c3d57) : 0x7aa8b0); v.box(24, 20, 3, 28, 22, 10, 0xf5f1e6);
+  for (let k = 0; k < 7; k++) v.box(10, 8 + k, 13 + k, 42, 24 - k, 14 + k, hashf(k, 1, 1) < 0.4 ? 0x9a5a40 : 0xb0b8be);
+  v.box(18, 23, 14, 34, 24, 19, 0xf5f1e6, 3); v.ell(25, 24, 16.5, 5, 1.2, 2, 0x3a7a98); v.box(30, 23, 15, 32, 25, 18, 0x3a7a98, 3);
+  for (let k = 0; k < 3; k++) v.box(3 + k * 2, 22, 3, 4 + k * 2, 23, 16, R[k]);
+  return v;
+}
+const SIGHT_COL = { dam: [32, 13], canal: [30, 15] };
+// model builder, card name, line on the card, and whether it is a real place around here
+const SIGHTS = {
+  fi1: ['rooster', vRooster, 'The Big Rooster', 'Crows at noon. Nobody knows why.'],
+  fi2: ['fishcamp', vFishCamp, 'Lake Joanna Fish Camp', 'Worms, ice and strong opinions.'],
+  fi3: ['dam', vDam, 'Deer Point Dam', 'Holds back the lake above North Bay.', 1],
+  it1: ['peanut', vPeanut, 'The Big Peanut', 'Boiled, probably.'],
+  it2: ['watertower', vWaterTower, 'Two Church Water Tower', 'You can see both churches from here.'],
+  it3: ['firetower', vFireTower, 'Youngstown Fire Tower', 'The lookout over the pines.', 1],
+  ke1: ['barn', vBarn, 'The Red Barn', 'Same color as your truck now.'],
+  ke2: ['windmill', vWindmill, 'Three Creeks Windmill', 'Squeaks in any wind.'],
+  ke3: ['bigcow', vBigCow, 'Big Bessie', 'Queen of Cowpen Run.'],
+  se1: ['bigcone', vBigCone, 'The Big Cone', 'It never melts. It never lets you forget.'],
+  se2: ['sinkhole', () => vSpring({ dock: 1, swim: 1 }), 'Sand Hill Lakes', 'White sand, round lakes, very cold toes.', 1],
+  se3: ['dome', vDome, 'Scrub Jay Stargazers', 'The darkest sky in the county.'],
+  wa1: ['canoes', () => vSpring({ dock: 1, canoe: 1 }), 'Econfina Canoe Launch', 'Paddles this way, truck stays here.', 1],
+  wa2: ['spring', () => vSpring({ swim: 1 }), 'Williford Spring', 'Clear as glass all year.', 1],
+  wa3: ['biggator', vBigGator, 'Big Al', 'Fiberglass. We checked.'],
+  ma1: ['turtle', vTurtle, 'The Big Turtle', 'Lights out in nesting season, please.'],
+  ma2: ['canal', vCanal, 'Mexico Beach Canal', 'Where the fishing boats tie up.', 1],
+  ma3: ['lighthouse', vLighthouse, 'Cape San Blas Light', 'It has moved more than once. It lives in Port St. Joe now.', 1],
+  jp1: ['tower850', vControlTower, 'The Airport Tower', 'Northwest Florida Beaches International.', 1],
+  jp2: ['mill', vMill, 'The Old Burnt Mill', 'Only a little burnt.'],
+  jp3: ['shrimpboat', vShrimpBoat, 'The Yard Boat', 'Going back in the water any year now.'],
+};
+for (const id in SIGHTS) { const s = SIGHTS[id]; def('sight_' + s[0], { N: 48, col: SIGHT_COL[s[0]] || (s[1] === vRooster || s[1] === vPeanut ? 12 : 14), night: true }, s[1]); }
+const FLAT_SIGHT = { spring: 1, sinkhole: 1, canoes: 1 };
+// Find a straight, open bit of road in the middle of the run with room beside it, away from other bends of the same road.
+function placeSight(W, E) {
+  const s = SIGHTS[W.stage.id]; if (!s) return;
+  const tr = W.track, P = E.P, Q = { i: -1, fi: 0, d: 0, ad: 1e9 }, len = tr.finishI - tr.startI, mid = tr.startI + len * 0.5, name = 'sight_' + s[0], tall = getModel(name, W.night).h;
+  let best = null;
+  for (let i = Math.round(tr.startI + len * 0.2); i < tr.startI + len * 0.86; i += 4) {
+    if (tr.zones.some(z => i > z.i0 - 16 && i < z.i1 + 16) || tr.marks.some(m => Math.abs(m.i - i) < 22)) continue;
+    let bend = 0; for (let k = -14; k <= 8; k++) bend = Math.max(bend, Math.abs(tr.k[i + k]));
+    if (bend > 1 / 130) continue;
+    for (const side of W.stage.no % 2 ? [-1, 1] : [1, -1]) for (const off of [48, 62, 96]) {
+      let ok = true, wet = 0;
+      for (const [da, dn] of [[0, 0], [-4, 0], [4, 0], [0, 22], [-4, 22], [4, 22]]) {
+        E.at(i + da, side * (tr.w[i] + off + dn)); trackQuery(tr, P.x, P.y, Q);
+        if (Math.abs(Q.fi - i) > 14 && Q.ad < 90) { ok = false; break; }
+        if (riverAt(W, P.x, P.y) > -12) { ok = false; break; }
+        if (lakeAt(W, P.x, P.y, off + tr.w[i]) > 0) wet++;
+      }
+      if (!ok) continue;
+      E.at(i, side * (tr.w[i] + off)); const hides = (P.y - tr.y[i]) * SQ < tall + 4 && P.y - tr.y[i] > (tr.w[i] + off) * 0.3; // a tall one south of the road would cover the car
+      const score = Math.abs(i - mid) / len + wet * 0.3 + bend * 20 + (off - 48) * 0.004 + (hides ? 1 : 0);
+      if (!best || score < best.score) best = { i, side, off, score };
+    }
+  }
+  if (!best) return;
+  const b = best; E.at(b.i, b.side * (tr.w[b.i] + b.off));
+  E.add(name, P.x, P.y, b.side > 0 ? P.a - Math.PI : P.a, FLAT_SIGHT[s[0]] ? { force: 1, col: 0, space: 26 } : { force: 1 });
+  E.at(b.i, b.side * tr.w[b.i] * 0.72);
+  W.card = { id: W.stage.id, fi: b.i, side: b.side, x: P.x, y: P.y };
 }
 
 // ==== 20_tracks.js ====
@@ -1724,7 +1968,7 @@ const COUNTRIES = [
       herd: [['cow0', 2], ['cow1', 1], ['cow2', 1.5]], herdEvery: 170, campEvery: 0, rail: 'grail', kerbs: false,
     },
     stages: [
-      { id: 'it1', shop: 'burger', order: 'two double cheeseburgers', name: 'Bennett Crossing', tod: 'day', weather: 'clear', blurb: 'Pasture lanes and a little crossroads town.' },
+      { id: 'it1', shop: 'burger', order: 'two cheeseburgers', name: 'Bennett Crossing', tod: 'day', weather: 'clear', blurb: 'Pasture lanes and a little crossroads town.' },
       { id: 'it2', shop: 'bbq', order: 'a pulled pork plate', name: 'Two Church Road', tod: 'day', weather: 'clear', blurb: 'Square corners through two sleepy towns.' },
       { id: 'it3', shop: 'coffee', order: 'four iced coffees', name: 'Econfina Ridge', tod: 'sunset', weather: 'clear', blurb: 'Hairpins as the sun goes down. Ice is melting.' },
     ],
@@ -1746,8 +1990,8 @@ const COUNTRIES = [
       camp: [['pickup0', 2], ['pickup3', 2], ['roundbale', 1.5]], campEvery: 360, cliff: [0x70381f, 0x8e4c2a, 0xb26c3e, 0xdca468],
     },
     stages: [
-      { id: 'ke1', shop: 'taco', order: 'a dozen street tacos', name: 'Red Clay Hill', tod: 'day', weather: 'clear', blurb: 'Long red clay straights. Keep it pinned.' },
-      { id: 'ke2', shop: 'shrimp', order: 'a fried shrimp basket', name: 'Three Creeks', tod: 'day', weather: 'clear', blurb: 'Three creek crossings. Keep the bag dry.' },
+      { id: 'ke1', shop: 'taco', order: 'tacos for the whole crew', name: 'Red Clay Hill', tod: 'day', weather: 'clear', blurb: 'Long red clay straights. Keep it pinned.' },
+      { id: 'ke2', shop: 'shrimp', order: 'a big seafood platter', name: 'Three Creeks', tod: 'day', weather: 'clear', blurb: 'Three creek crossings. Keep the bag dry.' },
       { id: 'ke3', shop: 'smoke', order: 'a brisket family pack', name: 'Cowpen Run', tod: 'sunset', weather: 'clear', blurb: 'The long one, out past the last cattle gate.' },
     ],
   },
@@ -1766,7 +2010,7 @@ const COUNTRIES = [
       herd: [['deer', 1]], herdEvery: 180, campEvery: 0, lakeProps: [['dock', 1]], rail: 'rail_wood',
     },
     stages: [
-      { id: 'se1', shop: 'snow', order: 'two sno-balls', name: 'Sugar Sand Lane', tod: 'day', weather: 'clear', blurb: 'Sugar sand under a hot sun. They will melt.' },
+      { id: 'se1', shop: 'snow', order: 'two ice cream cones', name: 'Sugar Sand Lane', tod: 'day', weather: 'clear', blurb: 'Sugar sand under a hot sun. They will melt.' },
       { id: 'se2', shop: 'sushi', order: 'spicy tuna rolls', name: 'Sinkhole Lakes', tod: 'day', weather: 'clear', blurb: 'Soft sand between the sinkholes. Do not lift.' },
       { id: 'se3', shop: 'diner', order: 'late-night pancakes', name: 'Scrub Jay Midnight', tod: 'night', weather: 'clear', blurb: 'Last order of the night, headlights only.' },
     ],
@@ -1786,7 +2030,7 @@ const COUNTRIES = [
       herd: [['deer', 2], ['cow0', 1]], herdEvery: 150, campEvery: 0, rail: 'rail_wood', shoreBirds: 'egret', lakeProps: [['gator', 2], ['boat', 1]],
     },
     stages: [
-      { id: 'wa1', shop: 'boil', order: 'a low country boil', name: 'Cypress Bottom', tod: 'day', weather: 'rain', blurb: 'Twisting swamp mud in the rain.' },
+      { id: 'wa1', shop: 'boil', order: 'a fried shrimp dinner', name: 'Cypress Bottom', tod: 'day', weather: 'rain', blurb: 'Twisting swamp mud in the rain.' },
       { id: 'wa2', shop: 'slice', order: 'two cheese pies', name: 'Pine Log Road', tod: 'day', weather: 'fog', blurb: 'Open flatwoods in the fog. Mind the cows.' },
       { id: 'wa3', shop: 'wings', order: 'fifty hot wings', name: 'Black Bayou', tod: 'dusk', weather: 'rain', blurb: 'The long wet one through the bayou.' },
     ],
@@ -2364,6 +2608,7 @@ function placeScenery(W) {
   }
   for (const z of tr.zones) if (z.t === 'crowd') { crowd(z.i0, z.i1, -1, 2); crowd(z.i0, z.i1, 1, 2); }
   }
+  if (W.hwy) placeSight(W, { add, at, P });
   // marks
   for (const m of tr.marks) {
     if (m.t === 'jump') for (const sd of [-1, 1]) { at(m.i - 16, sd * (hw(m.i) + 6)); add('caution', P.x, P.y, P.a + Math.PI / 2 + (sd > 0 ? 0 : 0), {}); }
@@ -2743,7 +2988,8 @@ function tip(run, label, n, fx) {
   if (fx && fx.tip) fx.tip(label + (run.combo > 1 ? ' x' + run.combo : ''), got);
 }
 function stepTips(run, fx) {
-  const car = run.car, cs = run.coins;
+  const car = run.car, cs = run.coins, pc = run.W.card;
+  if (pc && !run.card && !car.air && Math.abs(car.fi - pc.fi) < 6 && (car.x - pc.x) ** 2 + (car.y - pc.y) ** 2 < 16 * 16) { run.card = true; if (fx && fx.card) fx.card(pc, run); }
   run.comboT -= DT;
   while (run.coinI < cs.length && cs[run.coinI].fi < car.fi - 12) run.coinI++;
   if (!car.air) for (let j = run.coinI; j < cs.length && cs[j].fi < car.fi + 12; j++) {
@@ -2861,8 +3107,19 @@ function stepRun(run, inp, fx) {
 
 // ---------- robot driver ----------
 const _bp = { x: 0, y: 0, a: 0 };
-// a full-lock press from a key or button is softened at speed, so a tap is a small correction. Nothing steers for the player.
+// a full-lock press from a key or button is softened at speed, so a tap is a small correction
+const _help = { steer: 0, thr: 0, brk: 0, hb: false };
 function softenSteer(run, inp) {
+  const c = run.car, key = Math.abs(inp.steer) === 1 || inp.steer === 0;
+  if (run.help && run.state === 'run' && c.vf > 30 && !c.air && !inp.hb && c.edge < 60) {
+    // Driving help: the road pulls the wheel a little and the car eases off before a corner. The player still has to turn.
+    const st = c._stuck, rv = c._rev, lag = run.botLag; run.botLag = 0; c._rev = 0;
+    botDrive(run, 0.98, _help); run.botLag = lag; c._stuck = st; c._rev = rv;
+    const a = _help.steer;
+    if (inp.steer === 0) inp.steer = clamp(a * 0.4, -0.16, 0.16);
+    else if (key) inp.steer = sign(inp.steer) === sign(a) ? sign(a) * Math.min(1, Math.abs(a) * 0.7 + 0.45) : inp.steer * 0.75;
+    if (_help.brk && !inp.brk) { inp.thr = 0; inp.brk = 0.6; }
+  }
   if (Math.abs(inp.steer) === 1 && run.state === 'run') inp.steer *= 1 - 0.3 * clamp(run.car.speed / 260, 0, 1);
 }
 // tyres give up some of their bite at speed, so a fast corner makes the car run wide and slide
@@ -3238,6 +3495,15 @@ function renderFrame(G, dt) {
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - Math.max(0, w - 1), y - up - 4, Math.max(0, w - 1) * 2 + 1, 7);
     if (w > 2) { ctx.fillStyle = '#fff3b0'; ctx.fillRect(x - w + 2, y - up - 3, 1, 4); }
   }
+  // --- the postcard by the sight ---
+  if (!G.attract && world.card && !run.card) {
+    const c = world.card, x = Math.round(scrX(c.x, c.y)), y = Math.round(scrY(c.x, c.y)) - 9 + Math.round(Math.sin(G.time * 4) * 2), w = Math.max(1, Math.round(Math.abs(Math.cos(G.time * 2.4)) * 9));
+    if (x > -20 && x < W + 20 && y > -20 && y < H + 20) {
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x - 6, y + 9, 13, 3);
+      ctx.fillStyle = '#16141f'; ctx.fillRect(x - w - 1, y - 7, w * 2 + 3, 14); ctx.fillStyle = Save.d.cards[c.id] ? '#cfd6dd' : '#fffbe8'; ctx.fillRect(x - w, y - 6, w * 2 + 1, 12);
+      if (w > 3) { ctx.fillStyle = '#3aa4d8'; ctx.fillRect(x - w + 1, y - 5, w * 2 - 1, 5); ctx.fillStyle = '#ff8a3a'; ctx.fillRect(x - 2, y - 3, 4, 3); ctx.fillStyle = '#3f9a4a'; ctx.fillRect(x - w + 1, y, w * 2 - 1, 5); }
+    }
+  }
   // --- sprites back to front ---
   const tAnim = G.time * 3;
   const excite = car.speed > 40;
@@ -3574,7 +3840,7 @@ const RALLY_PAY = [3000, 2200, 1600, 1100, 800, 400, 200, 100];
 const UNLOCK_POS = 5;
 function defaultSave() {
   return {
-    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 3, open: 0,
+    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, cards: {}, scoreV: 3, open: 0,
     set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 1, ghost: 1, steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
@@ -3693,6 +3959,7 @@ function nextStage() {
   for (let ci = 0; ci < COUNTRIES.length; ci++) { if (!unlocked(ci)) break; const p = rallyPos(COUNTRIES[ci]); if (p > wp) { wp = p; worst = COUNTRIES[ci]; } }
   return (worst || COUNTRIES[0]).stages[0];
 }
+const cardCount = () => STAGES.filter(s => Save.d.cards[s.id]).length;
 function medalCount() { let n = 0, g = 0; for (const s of STAGES) { const b = Save.d.best[s.id]; if (b && b.medal) { n++; if (b.medal === 3) g++; } } return { n, g }; }
 
 // bank a finished run; returns what changed, for the results screen
@@ -3706,6 +3973,8 @@ function bankRun(run) {
   const sp = run.W.daily ? dailySpecial() : null;
   if (sp && !sp.done && sp.st.id === stage.id) { add('Daily special', SPECIAL_PAY); d.special = sp.day; }
   add('Coins and style' + (run.got ? ' · ' + run.got + ' of ' + run.coins.length + ' coins' : ''), run.tips);
+  if (run.newCard) add('Postcard: ' + SIGHTS[stage.id][2], 250);
+  if (cardCount() === STAGES.length && !d.allCards) { d.allCards = 1; add('Every postcard in the 850', 5000); }
   if (run.hits === 0 && run.resets === 0) add('Clean run', 100);
   const paid = d.paidMedal[stage.id] || 0;
   if (out.medal > paid) { add(MEDAL_NAMES[out.medal] + ' medal', MEDAL_PAY[out.medal] - MEDAL_PAY[paid]); d.paidMedal[stage.id] = out.medal; }
@@ -3806,11 +4075,13 @@ const UI = (() => {
     title() {
       const sp = dailySpecial(), ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><a class="toarcade" href="../../index.html">All games</a><div class="logo"><h1 class="dd">Delivery<br>Dash</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">850</span></div>' +
-        '<p>You drive deliveries all over the 850. Pizza, tacos, wings, sno-balls at midnight: grab the order on the highway, hit the back roads, and get it there hot.</p></div>' +
+        '<p>You drive deliveries all over the 850. Pizza, oysters, tacos, ice cream: grab the order in St. Andrews, hit the back roads, and get it there hot.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Next order' : 'Start dashing') + '<small>Run ' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
+        // the first visit gets one big button. The rest shows up after the first delivery
+        (!drove ? '<div class="row"><button class="btn sm" data-a="settings">Settings</button></div></div></section>' :
         '<button class="btn special' + (sp.done ? ' done' : '') + '" data-a="drive" data-v="daily"><b>Daily special</b><small>' + sp.st.name + { day: ' by day', sunset: ' at sunset', dusk: ' at dusk', night: ' at night' }[sp.tod] + (sp.done ? ' · delivered' : ' · +' + SPECIAL_PAY + ' tips') + '</small></button>' +
-        '<div class="row"><button class="btn sm" data-a="rallies">Routes</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button></div>' +
-        '<div class="tstat"><span><b>' + drove + '</b>/21 delivered</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> in tips</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
+        '<div class="row"><button class="btn sm" data-a="rallies">Routes</button><button class="btn sm" data-a="garage">Garage</button></div><div class="row"><button class="btn sm" data-a="cards">Postcards ' + cardCount() + '/21</button><button class="btn sm" data-a="settings">Settings</button></div>' +
+        '<div class="tstat"><span><b>' + drove + '</b>/21 delivered</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> in tips</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>');
     },
     rallies() {
       const sb = seasonBoard();
@@ -3840,6 +4111,11 @@ const UI = (() => {
         (rb && rb.complete ? '<p class="note">' + (rb.pos <= UNLOCK_POS ? (ci + 1 < COUNTRIES.length ? COUNTRIES[ci + 1].name + ' is open. ' : '') + 'Run any delivery again to improve your total.' : 'You need a top-' + UNLOCK_POS + ' finish to open ' + (COUNTRIES[ci + 1] ? COUNTRIES[ci + 1].name : 'the finale') + '. Improve any run time.') + '</p>' : '') + '</div></div></div></div></div></section>';
       return h;
     },
+    cards() {
+      const n = cardCount();
+      return '<section class="screen">' + bar('Postcards', 'title', '<div class="credits num">' + n + '<small>/ 21</small></div>') + '<div class="scroll"><div class="wrap"><p class="note" style="margin:0">' + (n === 21 ? 'You have seen it all. Every postcard in the 850 is yours.' : 'Every run has one roadside sight with a postcard at the edge of the road. Drive through it to keep it. Pick a card to go and look.') + '</p><div class="cgrid">' +
+        STAGES.map(s => { const got = Save.d.cards[s.id], k = SIGHTS[s.id], open = unlocked(s.ci); return '<button class="pcard' + (got ? '' : ' no') + '" data-a="' + (open ? 'drive' : 'locked') + '" data-v="' + (open ? s.id : s.ci) + '"><canvas width="112" height="78" data-card="' + s.id + '"></canvas><b>' + (got ? k[2] : open ? 'Not found yet' : 'Locked') + '</b><span>' + (got ? k[3] : s.country.name + ' · ' + s.name) + '</span></button>'; }).join('') + '</div></div></div></section>';
+    },
     garage(from) {
       if (from) { garageFrom = from; garageIdx = Math.max(0, CARS.findIndex(c => c.id === Save.d.car)); }
       const c = CARS[garageIdx], owned = !!Save.d.owned[c.id], cur = Save.d.car === c.id, p = Save.d.paint[c.id] || 0;
@@ -3858,7 +4134,8 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Volume</b></div><input id="vol" type="range" min="0" max="1" step="0.05" value="' + s.vol + '" aria-label="Volume"></div>' +
         '<div class="panel opt"><div><b>Music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Dispatcher voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
+        '<div class="panel opt"><div><b>Pace notes</b><span>Cards for the corners ahead. The number runs from 1, tightest, to 6, almost flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
+        '<div class="panel opt"><div><b>Driving help</b><span>Slows for corners and leans into them with you. Off is quicker in good hands</span></div>' + seg('assist', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
@@ -3876,7 +4153,7 @@ const UI = (() => {
       return '<section class="screen"><div class="panel dlg"><h2>How to drive</h2>' +
         (touchMode ? '<div class="keys"><kbd>Left pad</kbd><span>Steer. Slide your thumb between the two arrows</span><kbd>Brake</kbd><span>Slow down. Hold when stopped to reverse</span><kbd>Handbrake</kbd><span>Kick the tail out for hairpins</span>' + (auto ? '<kbd>Gas</kbd><span>The car accelerates by itself. Change this in Settings</span>' : '<kbd>Gas</kbd><span>Accelerate</span>') + '</div>'
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>R</kbd><span>Put the car back on the road</span><kbd>C</kbd><span>Switch camera</span><kbd>Esc</kbd><span>Pause</span></div><p>A USB controller works too: D-pad steers, A gas, B brake, Turbo A drift, Turbo B reset, Start pause.</p>') +
-        '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
+        '<p>Cards at the top tell you the next corner: easy, medium, sharp or hairpin.' + (set().assist ? ' Driving help is on: the car slows for corners and leans into them with you. Turn it off in Settings.' : '') + ' Watch for a postcard at the edge of the road: one on every run.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
     },
     pause() {
       const st = G.W.stage;
@@ -3893,7 +4170,7 @@ const UI = (() => {
       const nextM = o.medal < 3 ? 'Next: ' + MEDAL_NAMES[o.medal + 1].toLowerCase() + ' at ' + fmtTime(mt[o.medal]) : 'Every medal on this stage is yours';
       const nxt = nextAfter(st);
       return '<section class="screen">' + bar('Delivered', 'rally') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">Run ' + (st.si + 1) + ' · ' + st.name + ' · ' + c.name + '</span><div class="big">' + fmtTime(o.t) + '</div><div class="sub">' + medalChip + delta + '<span class="chip">P' + o.stagePos + ' of 8</span></div></div>' + news +
-        '<div class="res"><div class="panel side"><h3>Delivery times</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Tips</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + nextM + (G.run.penalty ? ' · includes ' + G.run.penalty + 's of penalties' : '') + '</p>' +
+        '<div class="res"><div class="panel side"><h3>Delivery times</h3>' + boardRows(o.board, timeCells) + '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel pay"><h3 class="pix" style="color:var(--mute);margin:0 0 4px;font-weight:400">Tips</h3>' + o.pay.map(p => '<div><span>' + p[0] + '</span><span class="num">+' + fmtCr(p[1]) + '</span></div>').join('') + '<div><span>Total</span><span class="num">+' + fmtCr(o.credits) + ' CR</span></div></div><p class="note" style="margin:0">' + (G.W.card && !Save.d.cards[st.id] ? 'Missed: the postcard by ' + SIGHTS[st.id][2] + '. ' : '') + nextM + (G.run.penalty ? ' · includes ' + G.run.penalty + 's of penalties' : '') + '</p>' +
         '<div class="acts">' + (o.champion || o.seasonDone ? '<button class="btn go" data-a="champ">Season finale</button>' : nxt ? '<button class="btn go" data-a="drive" data-v="' + nxt.id + '">Next delivery<small>' + nxt.name + '</small></button>' : '<button class="btn go" data-a="rally" data-v="' + st.ci + '">Route board</button>') + '<button class="btn" data-a="drive" data-v="' + st.id + '">Retry</button></div></div></div></div></div></section>';
     },
     champ() {
@@ -3901,7 +4178,18 @@ const UI = (() => {
       return '<section class="screen">' + bar(win ? 'Champion' : 'Season complete', 'rallies', '<span></span>') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><canvas id="turn" width="96" height="72"></canvas></div><div class="ginfo"><span class="pix" style="color:var(--hot)">Seven routes · twenty-one deliveries</span><h3>' + (win ? 'You won the title' : 'P' + sb.pos + ' in the championship') + '</h3><p>' + (win ? 'Every country, every surface, quicker than all seven rivals. The gold medals are still out there if you want them.' : 'The season is run. Improve any rally result to climb the table and take the title.') + '</p><div class="acts"><button class="btn go" data-a="rallies">Championship</button></div></div></div><div class="panel side"><h3>Final standings</h3>' + boardRows(sb.rows, r => '<td class="t">' + r.pts + ' pts</td>') + '</div></div></div></section>';
     },
   };
+  function drawCard(cv) {
+    const id = cv.dataset.card, s = STAGE_BY_ID[id], c = cv.getContext('2d'), th = s.country.theme, got = Save.d.cards[id], W = cv.width, H = cv.height, sky = { day: ['#8fd0f0', '#d8f0f4'], sunset: ['#f08a5a', '#ffd89a'], dusk: ['#5a5a9a', '#c88aa0'], night: ['#141a3a', '#3a3a6a'] }[s.tod], g = c.createLinearGradient(0, 0, 0, 46);
+    g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = cssCol(th.floor[1]); for (let x = 0; x < W; x += 4) c.fillRect(x, 38 - hashf(x, s.no, 3) * 8, 4, 12); c.fillStyle = cssCol(th.ground[1]); c.fillRect(0, 44, W, H);
+    const m = getModel('sight_' + SIGHTS[id][0], s.tod === 'night'), b = bakeModel(m, 48), sc = Math.min(1, 104 / b.cw, 74 / b.ch), i = 3, t = makeCanvas(b.cw, b.ch), q = t.getContext('2d');
+    q.drawImage(b.atlas, (i % b.cols) * b.cw, Math.floor(i / b.cols) * b.ch, b.cw, b.ch, 0, 0, b.cw, b.ch);
+    if (!got) { q.globalCompositeOperation = 'source-in'; q.fillStyle = '#1b1e28'; q.fillRect(0, 0, b.cw, b.ch); }
+    c.imageSmoothingEnabled = sc < 1; c.drawImage(t, (W - b.cw * sc) / 2, H - 2 - b.ch * sc, b.cw * sc, b.ch * sc);
+  }
   const AFTER = {
+    cards() { // a few at a time, so the page opens at once
+      const l = [...document.querySelectorAll('[data-card]')], go = () => { const t = performance.now(); while (l.length && performance.now() - t < 10) drawCard(l.shift()); if (l.length && screen === 'cards') requestAnimationFrame(go); }; go();
+    },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() { const v = $('vol'); v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); },
   };
@@ -3918,6 +4206,7 @@ const UI = (() => {
     switch (a) {
       case 'title': Audio2.back(); show('title'); break;
       case 'rallies': Audio2.click(); show('rallies'); break;
+      case 'cards': Audio2.click(); show('cards'); break;
       case 'rally': Audio2.click(); show('rally', v != null && v !== '' && !isNaN(+v) ? +v : curCountry); break;
       case 'locked': Audio2.deny(); toast('Finish top ' + UNLOCK_POS + ' in ' + COUNTRIES[+v - 1].name); break;
       case 'garage': Audio2.click(); show('garage', v || 'title'); break;
@@ -4004,10 +4293,10 @@ const UI = (() => {
   }
   function noteCard(n, cls) {
     const col = n.kind === 'turn' ? SEV_COL[n.hp ? 1 : n.sev] : n.kind === 'finish' ? '#ffffff' : '#ffd23f';
-    let big, small = '';
-    if (n.kind === 'turn') { big = n.hp ? 'HP' : n.sq ? 'SQ' : String(n.sev); small = (n.dir < 0 ? 'left' : 'right') + (n.long ? ' long' : '') + (n.hp ? ' hairpin' : n.sq ? ' square' : ''); }
+    let big, small = '', words = false;
+    if (n.kind === 'turn') { big = n.hp ? 'Hairpin' : n.sq || n.sev < 3 ? 'Sharp' : n.sev < 5 ? 'Medium' : 'Easy'; small = (n.long ? 'long ' : '') + (n.dir < 0 ? 'left' : 'right') + (n.hp || n.sq ? '' : ' ' + n.sev); words = true; }
     else { big = ({ jump: 'Crest', water: 'Water', bridge: 'Bridge', finish: 'Drop' })[n.kind]; }
-    return '<div class="pn ' + (cls || '') + '" style="--c:' + col + '">' + (n.kind === 'finish' ? '' : arrowSVG(n)) + '<div>' + big + (small ? '<small>' + small + '</small>' : '') + '</div></div>';
+    return '<div class="pn ' + (cls || '') + (words ? ' w' : '') + '" style="--c:' + col + '">' + (n.kind === 'finish' ? '' : arrowSVG(n)) + '<div>' + big + (small ? '<small>' + small + '</small>' : '') + '</div></div>';
   }
   U.hud = (G, dt) => {
     ang += dt * 0.9;
@@ -4056,6 +4345,7 @@ const UI = (() => {
     if (mapT <= 0 && mapBase) {
       mapT = 0.1; const c = $('h-map').getContext('2d'), inf = mapBase.info;
       c.clearRect(0, 0, 84, 84); c.drawImage(mapBase, 0, 0);
+      if (G.W.card && !run.card && !Save.d.cards[G.W.card.id]) { const q = G.W.card, x = Math.round(inf.ox + (q.x - inf.m.x0) * inf.sc), y = Math.round(inf.oy + (q.y - inf.m.y0) * inf.sc); c.fillStyle = '#16141f'; c.fillRect(x - 5, y - 4, 10, 8); c.fillStyle = '#ffd23f'; c.fillRect(x - 4, y - 3, 8, 6); }
       c.fillStyle = '#ff5a1f'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(inf.ox + (car.x - inf.m.x0) * inf.sc, inf.oy + (car.y - inf.m.y0) * inf.sc, 3.5, 0, TAU); c.fill(); c.stroke();
     }
     // results after a breath
@@ -4247,6 +4537,7 @@ const UI = (() => {
     const ns = nextStage();
     loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; });
   };
+  U.help = () => !!set().assist;
   U.show = show; U.startStage = startStage; U.isTouch = () => touchMode; U.setTouch = (v) => { touchMode = v; applySettings(); };
   return U;
 })();
@@ -4260,6 +4551,13 @@ const FX = {
   land(car, v) { cam.shake = Math.min(1, cam.shake + v / 260); const col = dustCol(G.W, car.surf); for (let k = 0; k < 10; k++) { const a = Math.random() * TAU; spawnP(0, car.x + Math.cos(a) * 8, car.y + Math.sin(a) * 8, 1, Math.cos(a) * 50 + car.vx * 0.2, Math.sin(a) * 50 + car.vy * 0.2, 6, 0.6, 3, 8, col); } Audio2.thud(Math.min(1, v / 160)); if (G.run.car === car && hasUI) UI.haptic(20); },
   jump(car) { Audio2.whoosh(); },
   coin(c, run) { if (G.attract) return; Audio2.coin(run.got); for (let k = 0; k < 6; k++) { const a = Math.random() * TAU; spawnP(1, c.x, c.y, 6, Math.cos(a) * 50, Math.sin(a) * 50, 70, 0.4, 1, 0, '#ffe27a'); } if (hasUI) UI.tips(run); },
+  card(c, run) {
+    if (G.attract) return;
+    const isNew = !Save.d.cards[c.id];
+    if (isNew) { Save.d.cards[c.id] = 1; Save.store(); run.newCard = true; }
+    for (let k = 0; k < 16; k++) { const a = Math.random() * TAU; spawnP(1, c.x, c.y, 8, Math.cos(a) * 70, Math.sin(a) * 70, 90, 0.6, 2, 0, k % 2 ? '#fffbe8' : '#ffd23f'); }
+    if (hasUI) { Audio2.chime(); UI.tips(run); UI.trick(isNew ? 'Postcard ' + cardCount() + ' of ' + STAGES.length : 'Postcard!', 0); }
+  },
   critter() { if (!G.attract) Audio2.critter(); },
   tip(label, n) { if (G.attract) return; if (n > 0) Audio2.chime(); if (hasUI) { UI.tips(G.run); UI.trick(label, n); } },
   splash(car, big) { for (let k = 0; k < 26; k++) { const a = Math.random() * TAU, s = 30 + Math.random() * 90; spawnP(1, car.x, car.y, 2, Math.cos(a) * s, Math.sin(a) * s, 80 + Math.random() * 120, 0.7, Math.random() < 0.4 ? 2 : 1, 0, Math.random() < 0.5 ? '#eaf4fa' : cssCol(G.W.theme.water[2])); } Audio2.splash(); },
@@ -4341,7 +4639,7 @@ function stepGame(dt) {
   while (G.acc >= DT) {
     G.acc -= DT;
     car0._px = car0.x; car0._py = car0.y; car0._pa = car0.a;
-    if (G.attract || G.auto) botDrive(run, G.auto || 0.8, inp); else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
+    if (G.attract || G.auto) botDrive(run, G.auto || 0.8, inp); else if (hasUI) { UI.readInput(inp); run.help = UI.help(); softenSteer(run, inp); }
     if (G.attract && run.state === 'count') run.count = Math.min(run.count, 0.5);
     stepRun(run, inp, FX);
     if (G.attract && run.state === 'done' && run.doneT > 2.5) { G.run = makeRun(G.W, run.car.spec.id, 0); debris.length = 0; return; }
@@ -4391,9 +4689,9 @@ window.__dbg = {
   tick(dt) { if (G.W && G.run) { if (G.state === 'race' || G.state === 'attract') stepGame(dt); renderFrame(G, dt); } if (hasUI) UI.hud(G, dt); }, load: (s, c, p, o) => loadStage(s, c || 'pikku', p || 0, o),
   sim(sec, bot) { const run = G.run, inp = G.input; const n = Math.round(sec * 120); for (let i = 0; i < n; i++) { if (bot !== false) botDrive(run, bot || 0.9, inp); if (run.state === 'count') run.count = 0; stepRun(run, inp, FX); if (i % 2 === 0) { carEffects(G, 1 / 60); stepParticles(1 / 60); stepDebris(1 / 60); updateCam(run, 1 / 60, false); } } },
   // a clumsy player: on/off steering and pedals, late reactions, for difficulty checks
-  digital(stageId, carId, skill, lag) {
+  digital(stageId, carId, skill, lag, help) {
     const run = makeRun(buildWorld(STAGE_BY_ID[stageId]), carId || 'pikku', 0), b = { steer: 0, thr: 0, brk: 0, hb: false }, inp = { steer: 0, thr: 0, brk: 0, hb: false }, q = [];
-    let n = 0, stuck = 0; run.botLag = lag / 120;
+    let n = 0, stuck = 0; run.botLag = lag / 120; run.help = help;
     while (run.state !== 'done' && n < 120 * 300) {
       botDrive(run, skill, b); const dith = 0.12 + 0.88 * Math.abs(((n / 18) % 1) * 2 - 1); q.push([Math.abs(b.steer) > dith ? sign(b.steer) : 0, b.brk > 0.3 ? 1 : 0]); // taps at about 7 a second
       const o = q.length > lag ? q.shift() : [0, 0];

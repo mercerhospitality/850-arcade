@@ -30,4 +30,4 @@ When a player comes back to the home page with a new best score, the page asks f
 
 ## Off the home page for now
 
-850 Delivery Dash and Slice House Delivery Rush are marked `hidden` while they get more work. They still open by direct link. To bring one back, delete `"hidden": true` from its `game.json` and run `python3 build.py`.
+To keep a game off the home page while it gets more work, add `"hidden": true` to its `game.json` and run `python3 build.py`. It still opens by direct link.
