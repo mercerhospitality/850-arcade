@@ -3435,7 +3435,7 @@ const Audio2 = (() => {
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
     const kind = { sabre: 'sport', volpe: 'sport', tundra: 'truck', hopper: 'buggy' }[sp.id] || 'car';
-    if (eng) eng.set({ kind, rev: rpm, load: car.shiftT > 0 ? 0.2 : car.thr, vol: 0.34 * gainM });
+    if (eng) eng.set({ kind, rev: rpm, load: car.shiftT > 0 ? 0.2 : car.thr, vol: 0.17 * gainM });
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
       skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;

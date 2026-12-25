@@ -817,7 +817,7 @@ if(MOB)$('#ctlHelp').textContent='Drag left side to steer · GAS, BRAKE, DRIFT, 
 let curTOD='day',sirenG=null,storm=false,ac=null,master,eng,skidG,boostG,muted=store.get('sh-mute',false),noiseBuf,musicG,nextT=0,step=0,hornT=0;
 // phones stop the sound after a call or an app switch, and only let it start again when a finger lifts
 for(const ev of ['pointerup','touchend','click'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume();},true);
-function initAudio(){if(ac){if(ac.resume)ac.resume();return;}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);
+function initAudio(){if(ac){if(ac.resume)ac.resume();return;}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.8;{const cp=ac.createDynamicsCompressor();cp.threshold.value=-12;cp.ratio.value=8;cp.attack.value=.001;const trim=ac.createGain();trim.gain.value=.7;master.connect(cp);cp.connect(trim);trim.connect(ac.destination);}
  noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  eng=window.Engine850?Engine850(ac,master):null;
  const mk=(type,fr,q)=>{const n=ac.createBufferSource();n.buffer=noiseBuf;n.loop=true;const bp=ac.createBiquadFilter();bp.type=type;bp.frequency.value=fr;bp.Q.value=q;const gg=ac.createGain();gg.gain.value=0;n.connect(bp);bp.connect(gg);gg.connect(master);n.start();return gg;};
@@ -1182,7 +1182,7 @@ function update(dt){
   {const n=heat<.2?0:Math.max(1,Math.floor(heat));const st=n?'★'.repeat(n)+'☆'.repeat(5-n):'';const el=$('#stars');if(el.textContent!==st)el.textContent=st;el.classList.toggle('hot',cops.some(c=>c.active&&c.st==='chase'));}
   $('#boostI').style.width=boost+'%';const hf2=clamp(hp/V.hp,0,1);$('#hpI').style.width=hf2*100+'%';$('#hpI').style.background=hf2>.5?'#48c25a':hf2>.25?'#f6c343':'#ff5a4e';
   renderBag();drawMap(tx,tz);
-  if(eng&&!muted)eng.set({kind:ENG[veh],speed:Math.abs(vF)/V.maxV,load:boosting||air?1:Math.abs(thr),vol:.3});}
+  if(eng&&!muted)eng.set({kind:ENG[veh],speed:Math.abs(vF)/V.maxV,load:boosting||air?1:Math.abs(thr),vol:.15});}
  $('#speed').style.opacity=clamp((sp-24)/16,0,.5)+(boosting?.2:0);
  if(mode!=='joy'&&timeLeft<=0)endShift();}
 function scare(p){if(p.st!=='walk')return;const sp=Math.max(vel.length(),.1);let px=-vel.z/sp,pz=vel.x/sp;if(vel.length()<1){px=p.m.position.x-pos.x;pz=p.m.position.z-pos.z;const l=Math.hypot(px,pz)||1;px/=l;pz/=l;}
@@ -1261,7 +1261,7 @@ function frame(now){requestAnimationFrame(frame);frames++;const ms=now-last;let 
  if(state==='count'){cdT-=dt;const n=Math.ceil(cdT-.6);const el=$('#cd');const txt=cdT>.6?String(n):cdT>0?'GO!':'';if(el.textContent!==txt){el.textContent=txt;if(txt)sfx([txt==='GO!'?1046:523],.18,'square',.1);}
   if(cdT<=0){state='play';el.textContent='';}$('#goalsC').parentNode.style.display=state==='count'&&mode!=='joy'?'block':'none';
   camT.set(pos.x-Math.sin(heading)*11.5,pos.y+5.2,pos.z-Math.cos(heading)*11.5);clearCam(camT);camera.position.lerp(camT,1-Math.exp(-3*dt));look.set(pos.x+Math.sin(heading)*5,pos.y+1.5,pos.z+Math.cos(heading)*5);camLook.lerp(look,.2);camera.lookAt(camLook);
-  if(eng&&!muted)eng.set({kind:ENG[veh],rev:keys.u||tin.gas?.6:.04,load:keys.u||tin.gas?.8:.1,vol:.3});
+  if(eng&&!muted)eng.set({kind:ENG[veh],rev:keys.u||tin.gas?.6:.04,load:keys.u||tin.gas?.8:.1,vol:.15});
   fwd.set(Math.sin(heading),0,Math.cos(heading));player.rotation.y=heading;arrow.visible=false;drawMap();}
  else if(state==='play'){dt*=slow;slow=lerp(slow,1,.03);update(dt);
   const sp=vel.length(),port=camera.aspect<.9;camera.fov=lerp(camera.fov,(camMode===2?72:64)+(port?16:0)+clamp(sp/V.maxV,0,1.4)*16,.08);camera.updateProjectionMatrix();

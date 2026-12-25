@@ -46,7 +46,9 @@
     const out = ac.createGain(), tone = ac.createBiquadFilter(), body = ac.createBiquadFilter();
     out.gain.value = 0; tone.type = 'lowpass'; tone.frequency.value = 500; tone.Q.value = .5;
     body.type = 'peaking'; body.frequency.value = 170; body.gain.value = 3; body.Q.value = .8;
-    tone.connect(body); body.connect(out); out.connect(dest);
+    // no deep hum: computer speakers turn it into a drone
+    const cut = ac.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 140; cut.Q.value = .5;
+    tone.connect(body); body.connect(cut); cut.connect(out); out.connect(dest);
     let kind = '', ver = 0, L = null, parts = [], rpm = 0, load = 0, last = ac.currentTime, gear = 0, dip = 0;
     const start = (buf) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(tone); s.start(); return { s, g }; };
     function use(k) {
