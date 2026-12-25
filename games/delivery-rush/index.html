@@ -359,9 +359,9 @@ const SHS=HD?90:75;sun.shadow.mapSize.set(HD?(MOB?1536:3072):(MOB?1024:2048),HD?
 scene.add(sun,sun.target);
 const SUNOFF=new THREE.Vector3(-90,140,70);
 const skyU={top:{value:new THREE.Color(0x2f7fe0)},hor:{value:new THREE.Color(0xcfe9ff)}};
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(1200,24,12),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1200,24,12),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
  vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 top;uniform vec3 hor;varying vec3 v;void main(){float h=max(v.y,0.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);}'})));
+ fragmentShader:'uniform vec3 top;uniform vec3 hor;varying vec3 v;void main(){float h=max(v.y,0.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);}'}));sky.frustumCulled=false;scene.add(sky);
 const stars=(()=>{const p=[];for(let i=0;i<700;i++){const a=rnd()*Math.PI*2,e=.08+rnd()*1.4;p.push(Math.cos(a)*Math.cos(e)*1100,Math.sin(e)*1100,Math.sin(a)*Math.cos(e)*1100);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const s=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,fog:false}));s.visible=false;scene.add(s);return s;})();
 
 // HD post-processing: bloom + filmic grade + AA
@@ -1413,6 +1413,7 @@ function frame(now){requestAnimationFrame(frame);frames++;const ms=now-last;let 
  if(storm){updRain(dt);if(state!=='pause'&&rnd()<dt*.12){flash(.75);hemi.intensity=1.6;setTimeout(()=>hemi.intensity=TOD.storm.hi,140);if(ac&&!muted){const t=ac.currentTime+.4+rnd()*1.2;noiseHit(t,140,'lowpass',.9,2.2,master);}}}
  waveTex.offset.set(tt*.004,tt*.006);
  for(const p of parts){if(p.life<=0)continue;p.life-=dt;const f=p.life/p.max;p.s.position.x+=p.v[0]*dt;p.s.position.y+=p.v[1]*dt;p.s.position.z+=p.v[2]*dt;const s=p.size*(1.6-f*.8);p.s.scale.set(s,s,s);p.s.material.opacity=f*.8;if(p.life<=0)p.s.visible=false;}
+ /* the sky travels with the camera, or its far side drops out of view at the ends of the map */sky.position.set(camera.position.x,0,camera.position.z);stars.position.copy(sky.position);
  sunGlow.position.copy(camera.position).addScaledVector(SUNOFF,900/SUNOFF.length());
  syncPeds();if(hdLive&&composer)composer.render();else renderer.render(scene,camera);}
 setTOD(opts.tod);reset();state='title';
