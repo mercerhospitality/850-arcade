@@ -16,7 +16,7 @@ const ENGINE=(()=>{
     tiki:{f:'truck',lo:28,hi:74,g:3,bright:.45,rough:.45,air:.16,v:1},
     monster:{f:'truck',lo:34,hi:104,g:3,bright:.6,rough:.6,air:.14,v:1.1}};
   const N=32,BASE=80,made={},rec={};
-  let src=null,lp=null,out=null,who='',rate=1,rpm=0,load=0,gear=0,dip=0,lvl=0,was=0,puff=0,pace=0,cruise=0;
+  let src=null,lp=null,out=null,who='',rate=1,rpm=0,load=0,gear=0,dip=0,lvl=0,was=0,puff=0,miss=0,pace=0,cruise=0;
   /* 32 firings, each a little different, wrapped round so the loop has no seam */
   function build(k){const c=RIDE[k],sr=22050,n=Math.round(sr*N/BASE),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);let q=k.length*7919+17;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
     const P=n/N,r1=190+c.bright*150,r2=430+c.bright*620;let air=0;
@@ -26,7 +26,7 @@ const ENGINE=(()=>{
   /* recordings rarely loop cleanly, so trim the ends and fade the tail into the start */
   function loopify(b){const sr=b.sampleRate,cut=Math.min(b.length*.1,sr*.08)|0,m=Math.min(b.length*.2,sr*.3)|0,n=b.length-cut*2-m,o=AC.createBuffer(1,n,sr),d=o.getChannelData(0),a=b.getChannelData(0);let s=0;for(let i=0;i<n;i++){d[i]=i<m?a[cut+i]*Math.sqrt(i/m)+a[cut+n+i]*Math.sqrt(1-i/m):a[cut+i];s+=d[i]*d[i]}s=.2/Math.max(.001,Math.sqrt(s/n));for(let i=0;i<n;i++)d[i]=Math.tanh(d[i]*s);return o}
   function load1(f){if(!FILES[f]||f in rec)return;rec[f]=null;fetch(FILES[f]).then(r=>r.ok?r.arrayBuffer():0).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b){rec[f]=loopify(b);who=''}}).catch(()=>{})}
-  function plug(k){const c=RIDE[k]||RIDE.hatch;load1(c.f);if(!out){out=AC.createGain();out.gain.value=0;lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.4;lp.connect(out);out.connect(BUS)}
+  function plug(k){const c=RIDE[k]||RIDE.hatch;load1(c.f);if(!out){out=AC.createGain();out.gain.value=0;lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=.4;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=150;hp.Q.value=.5;/* no deep hum on computer speakers */lp.connect(hp);hp.connect(out);out.connect(BUS)}
     if(src){try{src.stop()}catch(e){}src.disconnect()}src=AC.createBufferSource();src.buffer=rec[c.f]||(made[k]=made[k]||build(k));src.loop=true;src.connect(lp);src.start();who=k;rpm=.1;gear=0;load=.2}
   /* s: {ride, on, speed 0 to 1, gas, brake, air, boost, hurt 0 to 100, dead} */
   return{RIDE,FILES,get state(){return{who,rate,rpm,gear,lvl,rec:!!(rec[(RIDE[who]||{}).f])}},
@@ -39,9 +39,11 @@ const ENGINE=(()=>{
       const pull=s.brake||s.dead?0:Math.max(0,Math.min(1,.28+dv*2.6+(s.air?.3:0)+(s.boost?.35:0)+(s.wait&&puff>0?.5:0)));load+=(pull-load)*Math.min(1,dt*(pull>load?9:2.4));
       const wob=1+Math.sin(t*5.3)*.004+Math.sin(t*1.7)*.006;let hz=(c.lo+(c.hi-c.lo)*rpm)*wob;rate=rec[c.f]?.7+rpm*1.05:hz/BASE;
       /* easing off gets quieter, so holding one speed never drones */
-      lvl=c.v*1.5*(s.dead?.05:(.075+.11*load)*(1-cruise*.3))*(dip>0?.55:1);if(s.hurt>70&&Math.random()<(s.hurt-65)*.006)lvl*=.35;
+      lvl=c.v*1.15*(s.dead?.05:(.075+.11*load)*(1-cruise*.3))*(dip>0?.55:1);/* a beat-up engine misses now and then: a soft dip every second or two, never a stutter */if(s.hurt>70){if(t>miss+.16)miss=t+1+Math.random()*1.4;else if(t>miss)lvl*=.65}
       src.playbackRate.setTargetAtTime(Math.max(.2,Math.min(3.2,rate)),t,.03);out.gain.setTargetAtTime(lvl,t,.045);lp.frequency.setTargetAtTime(420+rpm*1500+load*1900+c.bright*500,t,.06)},
     build}})();
+/* pileups set off many hits at once: play each kind at most every so often, and never two thumps together, so they don't pile into one loud blast */
+{let thump=-1;for(const[k,gap,big]of[['crash',.3,1],['heavy',.2,1],['slam',.25,1],['clank',.16],['hit',.12,1],['whoosh',.14]]){const f=SFX[k];let last=-1;SFX[k]=(...a)=>{const t=AC?AC.currentTime:0;if(AC&&(t-last<gap||big&&t-thump<.1))return;last=t;if(big)thump=t;f(...a)}}}
 /* Highway 98: get across Panama City and grab the last beach parking spot before sunset. Road is drawn row by row, 1980s style. */
 {
 const ID='highway-98',SEG=200,LW=900,CAMH=1100,D=.9,VIEW=170,PZ=CAMH*D,OL='#1b1424';
