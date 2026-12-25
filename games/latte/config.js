@@ -1,3 +1,3 @@
-/* Settings: the made-up shop name painted on the sign, and the song. */
-const SLUG="latte",SHOP="Bay Brew";
+/* Settings: the shop name painted on the sign, and the song. */
+const SLUG="latte",SHOP="Amavida";
 window.TRACK="music.mp3";

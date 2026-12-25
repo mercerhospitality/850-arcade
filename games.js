@@ -12,7 +12,7 @@ const GAMES = [
  },
  {
   "title": "Pub Kick",
-  "place": "The Rusty Whistle pub",
+  "place": "St. Andy's Sports Pub",
   "blurb": "Swipe to bend free kicks past the wall and a very determined pelican.",
   "group": "standrews",
   "order": 2,
@@ -22,7 +22,7 @@ const GAMES = [
  },
  {
   "title": "Latte Art",
-  "place": "Bay Brew coffee",
+  "place": "Amavida coffee",
   "blurb": "Pour the foam, pull it through, and match what the customer ordered.",
   "group": "standrews",
   "order": 3,
@@ -32,7 +32,7 @@ const GAMES = [
  },
  {
   "title": "Scoop Tower",
-  "place": "Drip City ice cream",
+  "place": "Drew's Ice Cream",
   "blurb": "Catch falling scoops, balance the wobble and watch out for gulls.",
   "group": "standrews",
   "order": 4,
