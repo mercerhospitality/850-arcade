@@ -3367,7 +3367,7 @@ function carEffects(G, dt) {
 // ==== 60_audio.js ====
 // ---------- sound: everything is synthesised ----------
 const Audio2 = (() => {
-  let ac = null, master, eng, skidGain, skidFilt, rollGain, rollFilt, ambGain, ambFilt, crowdGain, musGain, noiseBuf;
+  let ac = null, master, eng, squeal, skidGain, skidFilt, rollGain, rollFilt, ambGain, ambFilt, crowdGain, musGain, noiseBuf;
   let vol = 0.8, musicOn = true, musWanted = false, ready = false;
   const A = {};
   function init() {
@@ -3381,7 +3381,7 @@ const Audio2 = (() => {
     const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     const noise = () => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.start(); return s; };
     // engine
-    eng = window.Engine850 ? Engine850(ac, master) : null;
+    if (window.Engine850) { eng = Engine850(ac, master); squeal = Engine850.skid(ac, master); }
     // tyres
     skidGain = ac.createGain(); skidGain.gain.value = 0; skidFilt = ac.createBiquadFilter(); skidFilt.type = 'bandpass'; skidFilt.frequency.value = 1000; skidFilt.Q.value = 5;
     noise().connect(skidFilt); skidFilt.connect(skidGain); skidGain.connect(master);
@@ -3434,7 +3434,7 @@ const Audio2 = (() => {
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
-    const kind = { sabre: 'sport', volpe: 'sport', tundra: 'truck', hopper: 'buggy' }[sp.id] || 'car';
+    const kind = engineOf(sp.id);
     if (eng) eng.set({ kind, rev: rpm, load: car.shiftT > 0 ? 0.2 : car.thr, vol: 0.34 * gainM });
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
@@ -3444,10 +3444,11 @@ const Audio2 = (() => {
       rollGain.gain.setTargetAtTime((car.air ? 0 : clamp(car.speed / 260, 0, 1) * (car.surf === SURF.rough ? 0.3 : 0.17)) * gainM, t, 0.08);
     } else {
       skidFilt.frequency.setTargetAtTime(car.surf === SURF.ice ? 2200 : 950 + car.slip * 3, t, 0.05); skidFilt.Q.value = car.surf === SURF.ice ? 1 : 7;
-      skidGain.gain.setTargetAtTime(slide * (car.surf === SURF.ice ? 0.08 : 0.2) * gainM, t, 0.04);
+      skidGain.gain.setTargetAtTime(slide * (car.surf === SURF.ice ? 0.08 : squeal && squeal.ready ? 0.05 : 0.2) * gainM, t, 0.04);
       rollFilt.frequency.setTargetAtTime(car.surf === SURF.cobble || car.surf === SURF.wood ? 260 : 380, t, 0.1);
       rollGain.gain.setTargetAtTime((car.air ? 0 : clamp(car.speed / 280, 0, 1) * (car.surf === SURF.cobble || car.surf === SURF.wood ? 0.3 : 0.07)) * gainM, t, 0.08);
     }
+    if (squeal) squeal.gain.setTargetAtTime(su.dust || car.surf === SURF.ice ? 0 : slide * 0.5 * gainM, t, 0.05);
     const w = run.W.stage.weather;
     ambFilt.frequency.value = w === 'rain' ? 2600 : 500; ambFilt.type = w === 'rain' ? 'highpass' : 'lowpass';
     ambGain.gain.setTargetAtTime((w === 'rain' ? 0.05 : w === 'sand' ? 0.12 : w === 'snow' || w === 'fog' ? 0.04 : 0.012) * gainM, t, 0.3);
@@ -3460,7 +3461,9 @@ const Audio2 = (() => {
     crowdGain.gain.setTargetAtTime(crowdNear * 0.11 * gainM, t, 0.1);
   };
   A.tap = () => { init(); if (!ac) return null; const d = ac.createMediaStreamDestination(); master.connect(d); return d.stream; }; // the trailer tool records the game's own sound
-  A.silence = () => { if (!ready) return; const t = ac.currentTime; if (eng) eng.quiet(); for (const g of [skidGain, rollGain, ambGain, crowdGain]) g.gain.setTargetAtTime(0, t, 0.05); };
+  const engineOf = (id) => ({ sabre: 'sport', volpe: 'sport', tundra: 'truck', hopper: 'buggy' })[id] || 'car';
+  A.starter = (id) => { if (ready && eng) eng.start(engineOf(id), 0.22); };
+  A.silence = () => { if (!ready) return; const t = ac.currentTime; if (eng) eng.quiet(); if (squeal) squeal.gain.setTargetAtTime(0, t, 0.05); for (const g of [skidGain, rollGain, ambGain, crowdGain]) g.gain.setTargetAtTime(0, t, 0.05); };
   // songs: finished tracks in music/, one list for the menus and one for the road
   const SONGS = { menu: ['router-realm', 'dough-legends', 'memory-mushrooms', 'router', 'dough', 'memory'], race: ['dash-quest', 'stack-tower', 'rush-dungeon', 'eighteen-duel', 'dash', 'dash-night', 'stack', 'rush', 'eighteen'] };
   const songAt = {}; let songEl = null, songList = '', songMode = 'menu', songLevel = 0.5;
@@ -3966,7 +3969,7 @@ const UI = (() => {
     show(''); $('hud').hidden = true;
     $('l-ss').textContent = st.country.rally + ' · Run ' + (st.si + 1) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = (st.shop ? 'Pickup: ' + SHOPS[st.shop].name + ' · ' + st.order + '. ' : '') + st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
-    Audio2.music(true, 'race'); Audio2.silence();
+    Audio2.music(true, 'race'); Audio2.silence(); Audio2.starter(set().car);
     const g = set().ghost ? Save.ghost(id) : null;
     const same = G.W && G.W.stage.id === id && !G.W.daily === !sp && G.W.bakedAll;
     const done = () => {
