@@ -3,7 +3,7 @@
    Keys are the ones each game already listens to on a keyboard. */
 {
 const slug = (location.pathname.match(/games\/([^/]+)\//) || [])[1];
-const fight = { arrows: true, keys: { x: 'j', b: 'k', a: 'c', y: 'i', r: 'i' }, help: { x: 'Punch', b: 'Kick', a: 'Jump', y: 'Special', r: 'Special', start: 'Pause' } };
+const fight = { arrows: true, keys: { x: 'j', b: 'k', a: 'c', y: 'i', r: 'i' }, help: { x: 'Punch', b: 'Kick', a: 'Jump. Hold up or down to roll', y: 'Special', r: 'Special', start: 'Pause' } };
 const LAYOUT = {
   'florida-man': { name: 'Florida Man', ...fight },
   'salty-st-andrews': { name: 'Salty St. Andrews', ...fight },

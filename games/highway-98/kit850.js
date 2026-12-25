@@ -129,4 +129,4 @@ function word(x,s,px,py,size,col,al,w){s=String(s);col=col||'#fff';al=al||'cente
   const d=SCR.d,X=px-e.p-(al==='center'?e.m/2:al==='right'?e.m:0);x.drawImage(e.c,Math.round(X*d)/d,Math.round((py-e.h/2)*d)/d,e.c.width/d,e.c.height/d)}
 /* 1,234 without the slow built-in formatter */
 const commas=n=>{const s=String(Math.round(n));return s.length<4?s:s.replace(/\B(?=(\d{3})+$)/g,',')};
-function drawFloats(x,cx){for(const f of FL){x.globalAlpha=Math.min(1,f.t*4);word(x,f.s,clamp((f.x-cx)*SCR.s,40,SCR.W-40),f.y*SCR.s,f.z,f.c)}x.globalAlpha=1}
+function drawFloats(x,cx){for(const f of FL){x.globalAlpha=Math.min(1,f.t*4);word(x,f.s,clamp((f.x-cx)*SCR.s,Math.min(SCR.W/2,f.s.length*f.z*.36),SCR.W-Math.min(SCR.W/2,f.s.length*f.z*.36)),f.y*SCR.s,f.z,f.c)}x.globalAlpha=1}
