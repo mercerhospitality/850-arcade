@@ -7,6 +7,7 @@ const put = (k, v) => { try { localStorage.setItem('850.' + k, v); } catch (e) {
 const esc = t => String(t).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
 const best = g => Math.round(+get(g.slug + '.best', 0)) || 0;
 const show = (g, v) => (g.money ? '$' : '') + v.toLocaleString();
+const focus = g => g.focus || '50%'; // which part of the cover to keep when it is cropped, set in game.json
 const link = g => 'games/' + g.slug + '/index.html';
 
 /* ---- Hall of Fame ---- */
@@ -69,6 +70,7 @@ function drawDare() {
   put('dare', JSON.stringify(d));
   $('dare').href = link(g);
   $('dareimg').src = 'games/' + g.slug + '/cover.jpg';
+  $('dareimg').style.objectPosition = focus(g);
   $('darek').textContent = d.done ? 'Dare done' + (d.run > 1 ? ', ' + d.run + ' days running' : '') : 'Today\'s dare';
   $('dareh').textContent = g.title;
   $('darep').textContent = d.done ? `You're at ${show(g, best(g))}. New dare tomorrow.` : d.from ? `Beat your ${show(g, d.from)}.` : 'Put a first score on the board.';
@@ -90,19 +92,37 @@ function drawSky() {
 // Nothing in the banner moves while it is scrolled out of view.
 if (window.IntersectionObserver) new IntersectionObserver(e => $('hero').classList.toggle('still', !e[e.length - 1].isIntersecting)).observe($('hero'));
 
+/* ---- What's new: each game.json has a "news" line. It shows on games this player already has
+   a score in, until they open that game again. Games they haven't tried keep the blurb that explains them. ---- */
+let seen = {};
+function loadSeen() {
+  try { seen = JSON.parse(get('seen', '{}')) || {}; } catch (e) { seen = {}; }
+}
+const isNew = g => !!g.news && best(g) > 0 && seen[g.slug] !== g.news;
+function opened(slug) {
+  const g = GAMES.find(o => o.slug === slug);
+  if (g && g.news && seen[slug] !== g.news) { seen[slug] = g.news; put('seen', JSON.stringify(seen)); }
+}
+addEventListener('click', e => { const a = e.target.closest('a[href^="games/"]'); if (a) opened(a.getAttribute('href').split('/')[1]); }, true);
+function drawNews() {
+  const n = GAMES.filter(isNew).length;
+  $('news').hidden = !n;
+  $('newsn').textContent = n === 1 ? 'In a game you play' : `In ${n} of your games`;
+}
+
 /* ---- Game cards ---- */
 const SECTIONS = [
   ['standrews', 'St. Andrews', 'Kayaks, pub kicks, coffee and ice cream down by the marina.'],
   ['850', 'All over the 850', 'Bridges, back roads and beach traffic.'],
 ];
-const card = g => `<a class="card" href="${link(g)}"><img src="games/${g.slug}/cover.jpg" alt="" loading="lazy" width="800" height="450"><span class="tag ${g.vibe === 'rowdy' ? 'rowdy' : ''}">${g.vibe === 'rowdy' ? 'Rowdy' : 'All ages'}</span><div><h3>${esc(g.title)}</h3><span class="place">${esc(g.place)}</span><p>${esc(g.blurb)}</p><div class="ft"><span>${best(g) ? esc(g.scoreLabel || 'Best') + ': ' + show(g, best(g)) : 'Not played yet'}</span><span class="play">Play</span></div></div></a>`;
+const card = g => `<a class="card" href="${link(g)}"><img src="games/${g.slug}/cover.jpg" alt="" loading="lazy" width="800" height="450" style="object-position:${focus(g)}"><span class="tag ${g.vibe === 'rowdy' ? 'rowdy' : ''}">${g.vibe === 'rowdy' ? 'Rowdy' : 'All ages'}</span><div><h3>${esc(g.title)}</h3><span class="place">${esc(g.place)}</span>${isNew(g) ? `<p class="news"><b>New</b> ${esc(g.news)}</p>` : `<p>${esc(g.blurb)}</p>`}<div class="ft"><span>${best(g) ? esc(g.scoreLabel || 'Best') + ': ' + show(g, best(g)) : 'Not played yet'}</span><span class="play">Play</span></div></div></a>`;
 function drawGames() {
   $('games').innerHTML = SECTIONS.map(([key, title, sub]) => {
     const list = GAMES.filter(g => (g.group === 'standrews' ? 'standrews' : '850') === key);
     return list.length ? `<h2 class="sec">${title}</h2><p class="sub">${sub}</p><div class="grid">${list.map(card).join('')}</div>` : '';
   }).join('');
 }
-$('emb').onclick = () => { if (GAMES.length) location.href = link(GAMES[Math.floor(Math.random() * GAMES.length)]); };
+$('emb').onclick = () => { if (GAMES.length) { const g = GAMES[Math.floor(Math.random() * GAMES.length)]; opened(g.slug); location.href = link(g); } };
 
 /* ---- Lobby music: on by default, starts with the first tap, remembers Music off ---- */
 const SONGS = ['lobby-neon-marina', 'lobby-high-score', 'lobby-select-your-slice', 'st-andrews-bossa'];
@@ -122,7 +142,7 @@ addEventListener('click', e => { if (!e.target.closest('#music, .card, .pin, #em
 document.addEventListener('visibilitychange', () => { if (song) playSong(); });
 label();
 
-const draw = () => { drawSky(); drawDare(); drawFame(); drawRank(); drawGames(); };
+const draw = () => { drawSky(); drawDare(); drawFame(); drawRank(); loadSeen(); drawNews(); drawGames(); };
 addEventListener('pageshow', e => { if (e.persisted) draw(); });
 draw();
 }

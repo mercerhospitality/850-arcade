@@ -8,6 +8,7 @@ const GAMES = [
   "order": 1,
   "scoreLabel": "Points",
   "vibe": "all",
+  "news": "Race mode: four races against local rivals.",
   "slug": "kayak"
  },
  {
@@ -18,6 +19,7 @@ const GAMES = [
   "order": 2,
   "scoreLabel": "Points",
   "vibe": "all",
+  "news": "Beach Cup: four shootouts, and you take a turn in goal.",
   "slug": "kick"
  },
  {
@@ -28,6 +30,7 @@ const GAMES = [
   "order": 3,
   "scoreLabel": "Points",
   "vibe": "all",
+  "news": "Throwdowns against four baristas or a friend.",
   "slug": "latte"
  },
  {
@@ -38,6 +41,7 @@ const GAMES = [
   "order": 4,
   "scoreLabel": "Points",
   "vibe": "all",
+  "news": "Scoop-off: race a rival or a friend, side by side.",
   "slug": "scoops"
  },
  {
@@ -48,6 +52,7 @@ const GAMES = [
   "order": 5,
   "scoreLabel": "Score",
   "vibe": "rowdy",
+  "news": "A fourth stage, and a captain behind the captain.",
   "slug": "salty-st-andrews"
  },
  {
@@ -58,6 +63,7 @@ const GAMES = [
   "order": 1,
   "scoreLabel": "Score",
   "vibe": "rowdy",
+  "news": "A fourth stage: New Year's Eve by the City Pier.",
   "slug": "florida-man"
  },
  {
@@ -68,6 +74,7 @@ const GAMES = [
   "order": 2,
   "scoreLabel": "Score",
   "vibe": "all",
+  "news": "Beat Todd to the last parking spot.",
   "slug": "highway-98"
  },
  {
@@ -78,6 +85,7 @@ const GAMES = [
   "order": 4,
   "scoreLabel": "Score",
   "vibe": "all",
+  "news": "A nest with chicks to feed.",
   "slug": "fry-thief"
  },
  {
@@ -88,6 +96,7 @@ const GAMES = [
   "order": 5,
   "scoreLabel": "Feet",
   "vibe": "all",
+  "news": "Cooler Contest: pass it around, longest throw wins.",
   "slug": "hold-my-cooler"
  },
  {
@@ -98,6 +107,7 @@ const GAMES = [
   "order": 6,
   "scoreLabel": "Points",
   "vibe": "all",
+  "news": "Today’s Nine: a new mix of holes every day.",
   "slug": "gator-putt"
  },
  {
@@ -108,6 +118,8 @@ const GAMES = [
   "order": 7,
   "scoreLabel": "Pounds",
   "vibe": "all",
+  "news": "A second fishing spot at the St. Andrews marina.",
+  "focus": "14% 50%",
   "slug": "pier-pressure"
  },
  {
@@ -121,6 +133,7 @@ const GAMES = [
   "vibe": "all",
   "music": true,
   "pad": true,
+  "news": "Driving help, and a postcard hidden on every run.",
   "slug": "delivery-dash"
  },
  {
@@ -133,6 +146,8 @@ const GAMES = [
   "money": true,
   "vibe": "all",
   "music": true,
+  "news": "Four town races, with a ghost of your best run.",
+  "focus": "0 50%",
   "slug": "delivery-rush"
  }
 ];
