@@ -265,6 +265,7 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
   <div id="toast"></div>
   <div id="padteach" hidden><div class="panel dlg"><span class="pix" style="color:var(--hot)">Controller setup</span><h2>Press each button</h2><b style="font-family:var(--disp);font-size:40px;text-transform:uppercase;color:var(--sun)">Press A</b><p>Press the buttons in the order asked. The D-pad is found on its own.</p><button class="btn sm" data-a="padcancel">Cancel</button></div></div>
 </div>
+<script src="../../engine.js"></script>
 <script>
 // ==== 00_util.js ====
 'use strict';
@@ -3366,7 +3367,7 @@ function carEffects(G, dt) {
 // ==== 60_audio.js ====
 // ---------- sound: everything is synthesised ----------
 const Audio2 = (() => {
-  let ac = null, master, engGain, engFilt, o1, o2, o3, skidGain, skidFilt, rollGain, rollFilt, ambGain, ambFilt, crowdGain, musGain, noiseBuf;
+  let ac = null, master, eng, skidGain, skidFilt, rollGain, rollFilt, ambGain, ambFilt, crowdGain, musGain, noiseBuf;
   let vol = 0.8, musicOn = true, musWanted = false, ready = false;
   const A = {};
   function init() {
@@ -3380,11 +3381,7 @@ const Audio2 = (() => {
     const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     const noise = () => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.start(); return s; };
     // engine
-    engGain = ac.createGain(); engGain.gain.value = 0; engFilt = ac.createBiquadFilter(); engFilt.type = 'lowpass'; engFilt.frequency.value = 500; engFilt.Q.value = 2.5;
-    o1 = ac.createOscillator(); o1.type = 'sawtooth'; o2 = ac.createOscillator(); o2.type = 'square'; o3 = ac.createOscillator(); o3.type = 'sawtooth';
-    const g1 = ac.createGain(); g1.gain.value = 0.5; const g2 = ac.createGain(); g2.gain.value = 0.35; const g3 = ac.createGain(); g3.gain.value = 0.3;
-    o1.connect(g1); o2.connect(g2); o3.connect(g3); g1.connect(engFilt); g2.connect(engFilt); g3.connect(engFilt); engFilt.connect(engGain); engGain.connect(master);
-    o1.start(); o2.start(); o3.start();
+    eng = window.Engine850 ? Engine850(ac, master) : null;
     // tyres
     skidGain = ac.createGain(); skidGain.gain.value = 0; skidFilt = ac.createBiquadFilter(); skidFilt.type = 'bandpass'; skidFilt.frequency.value = 1000; skidFilt.Q.value = 5;
     noise().connect(skidFilt); skidFilt.connect(skidGain); skidGain.connect(master);
@@ -3437,11 +3434,8 @@ const Audio2 = (() => {
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
-    const base = (sp.id === 'sabre' ? 62 : sp.id === 'tundra' ? 46 : sp.id === 'hopper' ? 70 : sp.id === 'pikku' ? 66 : 56);
-    const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
-    o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
-    engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
-    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM, t, 0.05);
+    const kind = { sabre: 'sport', volpe: 'sport', tundra: 'truck', hopper: 'buggy' }[sp.id] || 'car';
+    if (eng) eng.set({ kind, rev: rpm, load: car.shiftT > 0 ? 0.2 : car.thr, vol: 0.34 * gainM });
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
       skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;
@@ -3466,7 +3460,7 @@ const Audio2 = (() => {
     crowdGain.gain.setTargetAtTime(crowdNear * 0.11 * gainM, t, 0.1);
   };
   A.tap = () => { init(); if (!ac) return null; const d = ac.createMediaStreamDestination(); master.connect(d); return d.stream; }; // the trailer tool records the game's own sound
-  A.silence = () => { if (!ready) return; const t = ac.currentTime; for (const g of [engGain, skidGain, rollGain, ambGain, crowdGain]) g.gain.setTargetAtTime(0, t, 0.05); };
+  A.silence = () => { if (!ready) return; const t = ac.currentTime; if (eng) eng.quiet(); for (const g of [skidGain, rollGain, ambGain, crowdGain]) g.gain.setTargetAtTime(0, t, 0.05); };
   // songs: finished tracks in music/, one list for the menus and one for the road
   const SONGS = { menu: ['router-realm', 'dough-legends', 'memory-mushrooms', 'router', 'dough', 'memory'], race: ['dash-quest', 'stack-tower', 'rush-dungeon', 'eighteen-duel', 'dash', 'dash-night', 'stack', 'rush', 'eighteen'] };
   const songAt = {}; let songEl = null, songList = '', songMode = 'menu', songLevel = 0.5;
