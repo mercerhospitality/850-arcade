@@ -1,24 +1,13 @@
 // Car engine sounds shared by the driving games. Each engine is drawn as single exhaust pops,
-// a slow loop and a fast loop, blended as the revs climb. Once the recordings below have loaded they
-// take over, with the drawn pops kept quietly underneath so a steady recording doesn't drone.
+// a slow loop and a fast loop, and the two are blended as the revs climb.
+// To use a recording instead, put it in FILES: one steady engine at a medium speed, no revving.
 (() => {
-  const DIR = new URL('sfx/cars/', document.currentScript.src).href;
-  // files: [name, its main tone in Hz], slow to fast. tone: what the engine should hum at idle and flat out.
-  const CAR = [['car-idle', 80], ['car-low', 106], ['car-high', 202]];
-  const FILES = {
-    car:   { files: CAR, tone: [74, 212], start: 'car-start' },
-    sport: { files: CAR, tone: [82, 250], start: 'car-start' },
-    van:   { files: [['van-idle', 86]], tone: [66, 165], start: 'van-start' },
-    truck: { files: [['engine-truck', 96]], tone: [58, 150], start: 'van-start' },
-    buggy: { files: [['engine-car', 133]], tone: [88, 240], start: 'car-start' },
-    small: { files: [['engine-small', 125]], tone: [80, 225] }
-  };
+  const FILES = {}; // for example { car: '../../sfx/engine-car.mp3' }
   // lo and hi: pops per second at idle and flat out. ring: exhaust pitches. uneven: how lumpy the pops are.
   const KIND = {
     car:   { lo: 34, hi: 122, cyl: 4, ring: [118, 260, 520], decay: 62, uneven: .16, hiss: .10, level: 1 },
     sport: { lo: 40, hi: 158, cyl: 6, ring: [140, 330, 690], decay: 70, uneven: .10, hiss: .12, level: 1 },
     truck: { lo: 25, hi: 88,  cyl: 8, ring: [72, 165, 330],  decay: 38, uneven: .38, hiss: .10, level: 1.15 },
-    van:   { lo: 28, hi: 98,  cyl: 4, ring: [92, 205, 410],  decay: 46, uneven: .26, hiss: .12, level: 1.05 },
     buggy: { lo: 36, hi: 128, cyl: 4, ring: [165, 370, 610], decay: 74, uneven: .24, hiss: .14, level: .9 },
     small: { lo: 38, hi: 132, cyl: 1, ring: [230, 420, 760], decay: 95, uneven: .10, hiss: .08, level: .7 }
   };
@@ -45,13 +34,11 @@
     const g = .25 / Math.sqrt(sum / n); for (let i = 0; i < n; i++) d[i] *= g;
     return buf;
   }
-  const level = (buf) => { const d = buf.getChannelData(0); let q = 0; for (let i = 0; i < d.length; i += 3) q += d[i] * d[i]; return Math.sqrt(q / (d.length / 3)) || 1; };
-  const sound = (ac, name) => fetch(DIR + name + '.wav').then(r => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no)));
   function loops(ac, kind) {
     let m = made.get(ac); if (!m) made.set(ac, m = {});
     if (m[kind]) return m[kind];
     const K = KIND[kind], a = K.lo * 1.25, b = K.hi * .72, L = m[kind] = { low: draw(ac, K, a), high: draw(ac, K, b), a, b, file: null };
-    Promise.all(FILES[kind].files.map(([n, hz]) => sound(ac, n).then(buf => ({ buf, hz, gain: .25 / level(buf) })))).then(f => { L.file = f; L.v = 1; }).catch(() => { /* the drawn engine carries on */ });
+    if (FILES[kind]) fetch(FILES[kind]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(x => new Promise((ok, no) => ac.decodeAudioData(x, ok, no))).then(f => { L.file = f; L.v = 1; }).catch(() => {});
     return L;
   }
 
@@ -65,7 +52,7 @@
     function use(k) {
       const old = parts, t = ac.currentTime; kind = k; L = loops(ac, k); ver = L.v || 0;
       for (const p of old) { p.g.gain.setTargetAtTime(0, t, .03); p.s.stop(t + .2); }
-      parts = [start(L.low), start(L.high)].concat((L.file || []).map(f => start(f.buf)));
+      parts = L.file ? [start(L.file)] : [start(L.low), start(L.high)];
     }
     return {
       out,
@@ -87,27 +74,16 @@
         load += (pull - load) * (1 - Math.exp(-dt * 9));
         const wob = 1 + (Math.sin(t * 5.1) * .012 + Math.sin(t * 8.7) * .008) * (1 - rpm * .7);
         const f = K.lo * Math.pow(K.hi / K.lo, rpm) * wob, x = clamp((rpm - .25) / .5, 0, 1);
-        const under = L.file && parts.length > 2 ? .3 : 1;
-        parts[0].s.playbackRate.setTargetAtTime(f / L.a, t, .04); parts[1].s.playbackRate.setTargetAtTime(f / L.b, t, .04);
-        parts[0].g.gain.setTargetAtTime(Math.cos(x * 1.5708) * under, t, .05); parts[1].g.gain.setTargetAtTime(Math.sin(x * 1.5708) * under, t, .05);
-        if (under < 1) {
-          const [a, b] = FILES[kind].tone, hz = a * Math.pow(b / a, rpm) * wob, F = L.file;
-          let i = 0; while (i < F.length - 2 && hz > F[i + 1].hz) i++;
-          const y = F.length < 2 ? 0 : clamp(Math.log(hz / F[i].hz) / Math.log(F[i + 1].hz / F[i].hz), 0, 1);
-          F.forEach((q, k) => {
-            parts[k + 2].s.playbackRate.setTargetAtTime(hz / q.hz, t, .04);
-            parts[k + 2].g.gain.setTargetAtTime(q.gain * .9 * (k === i ? Math.cos(y * 1.5708) : k === i + 1 ? Math.sin(y * 1.5708) : 0), t, .05);
-          });
+        if (L.file) { parts[0].s.playbackRate.setTargetAtTime((.62 + rpm * 1.1) * wob, t, .04); parts[0].g.gain.setTargetAtTime(1, t, .05); }
+        else {
+          parts[0].s.playbackRate.setTargetAtTime(f / L.a, t, .04); parts[1].s.playbackRate.setTargetAtTime(f / L.b, t, .04);
+          parts[0].g.gain.setTargetAtTime(Math.cos(x * 1.5708), t, .05); parts[1].g.gain.setTargetAtTime(Math.sin(x * 1.5708), t, .05);
         }
-        tone.frequency.setTargetAtTime((520 + rpm * 800 + load * 1000) * (kind === 'truck' || kind === 'van' ? .6 : 1), t, .06);
+        tone.frequency.setTargetAtTime(520 + rpm * 800 + load * 1000, t, .06);
         // easing off at a steady speed settles the engine down under the music
         out.gain.setTargetAtTime(o.vol * K.level * (.5 + load * .4 + rpm * .1), t, .07);
       },
-      // the starter, once
-      start(k, vol) { const n = (FILES[k] || FILES.car).start; if (n) sound(ac, n).then(buf => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(dest); s.start(); }).catch(() => {}); },
       quiet() { out.gain.setTargetAtTime(0, ac.currentTime, .05); }
     };
   };
-  // tire squeal: a loop at zero volume, null-safe until it has loaded
-  Engine850.skid = function (ac, dest) { const g = ac.createGain(); g.gain.value = 0; g.connect(dest); g.ready = false; sound(ac, 'skid').then(buf => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(g); s.start(); g.ready = true; }).catch(() => {}); return g; };
 })();

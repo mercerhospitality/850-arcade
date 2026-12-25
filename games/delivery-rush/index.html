@@ -645,7 +645,7 @@ function buildTrafficIMs(){for(const t of NPC_T){const list=cars.filter(c=>c.typ
  im.castShadow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);lim.instanceMatrix.setUsage(THREE.DynamicDrawUsage);list.forEach((c,i)=>{c.im=im;c.lim=lim;c.ii=i;im.setColorAt(i,new THREE.Color(c.col));});im.instanceColor.needsUpdate=true;scene.add(im,lim);carIMs.push(im,lim);}syncCars();}
 function syncCars(){for(const c of cars){c.m.updateMatrix();c.im.setMatrixAt(c.ii,c.m.matrix);c.lim.setMatrixAt(c.ii,c.m.matrix);}for(const m of carIMs)m.instanceMatrix.needsUpdate=true;}
 // --- player vehicles ---
-const ENG={jetta:'car',van:'van',scoot:'small',cart:'small',monster:'truck'};
+const ENG={jetta:'car',van:'car',scoot:'small',cart:'small',monster:'truck'};
 const VEH={jetta:{n:"'89 Jetta",maxV:37,acc:22,grip:11,hp:100,mass:1,turn:2.3,len:1.45,r:1.55},
  van:{n:'Slice Van',maxV:32,acc:17,grip:9,hp:180,mass:1.8,turn:1.95,len:1.7,r:1.75},
  scoot:{n:'Scooter',maxV:35,acc:27,grip:13,hp:60,mass:.5,turn:2.75,len:.9,r:1.05},
@@ -814,12 +814,12 @@ if(MOB)$('#ctlHelp').textContent='Drag left side to steer · GAS, BRAKE, DRIFT, 
  $('#map').style.pointerEvents='auto';$('#map').addEventListener('pointerdown',()=>{keys.horn=1;setTimeout(()=>keys.horn=0,350);});}
 
 // ================= AUDIO =================
-let curTOD='day',sirenG=null,storm=false,ac=null,master,eng,skidL,skidG,boostG,muted=store.get('sh-mute',false),noiseBuf,musicG,nextT=0,step=0,hornT=0;
+let curTOD='day',sirenG=null,storm=false,ac=null,master,eng,skidG,boostG,muted=store.get('sh-mute',false),noiseBuf,musicG,nextT=0,step=0,hornT=0;
 // phones stop the sound after a call or an app switch, and only let it start again when a finger lifts
 for(const ev of ['pointerup','touchend','click'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume();},true);
 function initAudio(){if(ac){if(ac.resume)ac.resume();return;}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);
  noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- if(window.Engine850){eng=Engine850(ac,master);skidL=Engine850.skid(ac,master);}
+ eng=window.Engine850?Engine850(ac,master):null;
  const mk=(type,fr,q)=>{const n=ac.createBufferSource();n.buffer=noiseBuf;n.loop=true;const bp=ac.createBiquadFilter();bp.type=type;bp.frequency.value=fr;bp.Q.value=q;const gg=ac.createGain();gg.gain.value=0;n.connect(bp);bp.connect(gg);gg.connect(master);n.start();return gg;};
  sirenG=ac.createGain();sirenG.gain.value=0;const so=ac.createOscillator();so.type='square';so.frequency.value=760;const lfo=ac.createOscillator();lfo.frequency.value=1.4;const lg=ac.createGain();lg.gain.value=230;lfo.connect(lg);lg.connect(so.frequency);const sf=ac.createBiquadFilter();sf.type='lowpass';sf.frequency.value=1800;so.connect(sf);sf.connect(sirenG);sirenG.connect(master);so.start();lfo.start();
  skidG=mk('bandpass',1100,1.5);boostG=mk('lowpass',700,1);
@@ -934,12 +934,12 @@ function reset(){heat=0;heatQuiet=0;if(typeof clearCops==='function')clearCops()
 // keep the camera out of buildings: slide it in toward the car until it has a clear spot
 const walls=solids.filter(s=>s.x1-s.x0>4&&s.z1-s.z0>4);
 function clearCam(t){for(let f=1;f>.3;f-=.12){const x=lerp(pos.x,t.x,f),z=lerp(pos.z,t.z,f);if(!walls.some(s=>x>s.x0-.6&&x<s.x1+.6&&z>s.z0-.6&&z<s.z1+.6&&t.y<s.top)){t.x=x;t.z=z;return f<1;}}return true;}
-function start(){mode=opts.mode;tod=opts.tod;setTOD(tod);initAudio();reset();newGoals();if(eng&&!muted)eng.start(ENG[veh],.22);state='count';cdT=3.6;
+function start(){mode=opts.mode;tod=opts.tod;setTOD(tod);initAudio();reset();newGoals();state='count';cdT=3.6;
  $('#titleOv').style.display='none';$('#overOv').style.display='none';$('#hud').style.display='block';if(MOB)$('#touch').style.display='block';
  $('#clock').style.visibility=mode==='joy'?'hidden':'visible';$('#cnt').textContent=mode==='joy'?'Joyride':'0 delivered';}
 function pause(){state='pause';$('#pauseOv').style.display='flex';$('#quitB').textContent=mode==='joy'?'End joyride':'End shift';quiet();}
 function resume(){state='play';$('#pauseOv').style.display='none';last=performance.now();}
-function quiet(){if(sirenG)sirenG.gain.value=0;if(eng)eng.quiet();if(skidL)skidL.gain.value=0;if(skidG){skidG.gain.value=0;boostG.gain.value=0;}}
+function quiet(){if(sirenG)sirenG.gain.value=0;if(eng)eng.quiet();if(skidG){skidG.gain.value=0;boostG.gain.value=0;}}
 const RANKS=[[1100,'S','Pizza legend. The bay fears you.'],[700,'A','Hall of fame material.'],[400,'B','The kitchen loves you.'],[220,'C','Solid shift.'],[90,'D','Rookie numbers.'],[0,'E','Rough shift. The oven believes in you.']];
 const JRANKS=[[40000,'S','Certified menace to Panama City.'],[20000,'A','Absolute chaos merchant.'],[9000,'B','Insurance is calling.'],[3500,'C','Getting rowdy.'],[1000,'D','Mild mischief.'],[0,'E','Sunday driver.']];
 let pendingScore=null;
@@ -1097,10 +1097,10 @@ function update(dt){
  pos.x=clamp(pos.x,-790,598);pos.z=clamp(pos.z,-328,600);
  // drift + skids
  const slip=Math.abs(vel.x*rgt.x+vel.z*rgt.z);
- if(!air&&wreckT<=0&&slip>5&&sp>12&&veh!=='scoot'||(!air&&veh==='scoot'&&slip>4&&sp>12)){driftT+=dt;if(scrCd<=0&&driftT>.12){scrCd=1.6;if(!(skidL&&skidL.ready))rec('screech',.3,.95+rnd()*.15);}scrCd-=dt;if(rnd()<.5){const rx=pos.x-fwd.x*1.4,rz=pos.z-fwd.z*1.4;skid(rx+rgt.x,pos.y,rz+rgt.z,heading);skid(rx-rgt.x,pos.y,rz-rgt.z,heading);}
+ if(!air&&wreckT<=0&&slip>5&&sp>12&&veh!=='scoot'||(!air&&veh==='scoot'&&slip>4&&sp>12)){driftT+=dt;if(scrCd<=0&&driftT>.12){scrCd=1.6;rec('screech',.3,.95+rnd()*.15);}scrCd-=dt;if(rnd()<.5){const rx=pos.x-fwd.x*1.4,rz=pos.z-fwd.z*1.4;skid(rx+rgt.x,pos.y,rz+rgt.z,heading);skid(rx-rgt.x,pos.y,rz-rgt.z,heading);}
   if(rnd()<.35)puff(pos.x-fwd.x*2.2+rgt.x*(rnd()<.5?1:-1),pos.y+.3,pos.z-fwd.z*2.2,0xe8e8e8,1.8,(rnd()-.5)*2,1.2,(rnd()-.5)*2,.8);}
  else{if(driftT>.25)scrCd=0;if(driftT>.7)trick(driftT>2?'MEGA DRIFT':'SAUCY DRIFT',Math.min(8,Math.round(driftT*2)));driftT=0;}
- if(skidG&&!muted){const sq=!air&&slip>5&&sp>12,rl=skidL&&skidL.ready;skidG.gain.value=lerp(skidG.gain.value,sq?(rl?.03:.09):0,.2);if(rl)skidL.gain.value=lerp(skidL.gain.value,sq?clamp(slip/14,.35,1)*.5:0,.15);boostG.gain.value=lerp(boostG.gain.value,boosting?.25:0,.2);}
+ if(skidG&&!muted){skidG.gain.value=lerp(skidG.gain.value,(!air&&slip>5&&sp>12)?.09:0,.2);boostG.gain.value=lerp(boostG.gain.value,boosting?.25:0,.2);}
  if(storm&&!air&&sp>14&&rnd()<.5)puff(pos.x-fwd.x*2.4+(rnd()-.5)*2,pos.y+.3,pos.z-fwd.z*2.4,0xdfe6ee,1.6,-vel.x*.1,1,-vel.z*.1,.6);
  if(boosting&&rnd()<.8){const bx=pos.x-fwd.x*2.5,bz=pos.z-fwd.z*2.5;puff(bx,pos.y+.6,bz,rnd()<.5?0xff7a1a:0x3aa0ff,1.1,-fwd.x*6,.5,-fwd.z*6,.25,true);}
  // damage smoke
