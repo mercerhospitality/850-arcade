@@ -74,7 +74,7 @@ const GAMES = [
   "order": 2,
   "scoreLabel": "Score",
   "vibe": "all",
-  "news": "Beat Todd to the last parking spot.",
+  "news": "Pick your weather: sunny, sea fog or storm.",
   "slug": "highway-98"
  },
  {
@@ -96,7 +96,7 @@ const GAMES = [
   "order": 5,
   "scoreLabel": "Feet",
   "vibe": "all",
-  "news": "Cooler Contest: pass it around, longest throw wins.",
+  "news": "New rides to borrow.",
   "slug": "hold-my-cooler"
  },
  {
@@ -107,7 +107,7 @@ const GAMES = [
   "order": 6,
   "scoreLabel": "Points",
   "vibe": "all",
-  "news": "Today’s Nine: a new mix of holes every day.",
+  "news": "Trick balls: ghost, skipping stone, magnet cup.",
   "slug": "gator-putt"
  },
  {
@@ -118,7 +118,7 @@ const GAMES = [
   "order": 7,
   "scoreLabel": "Pounds",
   "vibe": "all",
-  "news": "New scenery all the way down.",
+  "news": "Fishing Derby: two to four friends, most pounds wins.",
   "focus": "14% 50%",
   "slug": "pier-pressure"
  },
