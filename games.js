@@ -68,7 +68,7 @@ const GAMES = [
  },
  {
   "title": "Highway 98",
-  "place": "Panama City",
+  "place": "Panama City to Panama City Beach",
   "blurb": "Honk and weave through Saturday traffic to the last parking spot at the beach.",
   "group": "850",
   "order": 2,
