@@ -79,9 +79,11 @@ footer{background:var(--deep);color:#d9efe9;padding:26px max(5vw,16px) calc(26px
 .pin.got img{border-color:var(--sun)}.pin:hover,.pin:focus-visible,.pin.padFocus{transform:translate(-50%,-50%) scale(1.13);z-index:3}.pin:hover b,.pin:focus-visible b{background:var(--coral);color:#fff}.pin:focus-visible{border-radius:14px}
 @media(max-width:900px){.pin img{width:58px;height:58px}.pin b{font-size:12.5px;max-width:134px}}
 @media(max-width:800px){.pin img{width:48px;height:48px}.pin b{font-size:11.5px;padding:3px 5px 2px;max-width:112px}.pin i{right:calc(50% - 32px)}}
-.chart.slim{aspect-ratio:.8}.chart.slim .pin{left:var(--sx);top:var(--sy)}.chart.slim .pin img{width:50px;height:50px;border-width:3px;box-shadow:0 0 0 2px var(--deep)}.chart.slim .pin b{font-size:11.5px;padding:3px 5px 2px;border-width:1.5px;max-width:104px;white-space:normal;text-align:center}.chart.slim .pin i{right:calc(50% - 32px);width:20px;height:20px;font-size:11px;line-height:16px}
-@media(max-width:652px){.chart{aspect-ratio:.8}}
-@media(max-width:359px){.chart,.chart.slim{aspect-ratio:.68}.chart.slim .pin img{width:44px;height:44px}.chart.slim .pin b{font-size:10.5px;max-width:84px}}
+.chart.slim{aspect-ratio:.69}.chart.slim .pin{left:var(--sx);top:var(--sy)}.chart.slim .pin img{width:50px;height:50px;border-width:3px;box-shadow:0 0 0 2px var(--deep)}.chart.slim .pin b{font-size:11.5px;padding:3px 5px 2px;border-width:1.5px;max-width:104px;white-space:normal;text-align:center}.chart.slim .pin i{right:calc(50% - 32px);width:20px;height:20px;font-size:11px;line-height:16px}
+@media(max-width:652px){.chart{aspect-ratio:.69}}
+@media(max-width:379px){.chart,.chart.slim{aspect-ratio:.62}.chart.slim .pin img{width:44px;height:44px}.chart.slim .pin b{font-size:10.5px;max-width:84px}}
+
+.map .credit{margin:6px 2px 0;font-size:12px;opacity:.75}.map .credit a{color:inherit}
 
 /* what's new since you last played */
 .newsbar{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 14px;padding:6px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;font-weight:600}.newsbar i{margin-left:auto;flex:none;font-style:normal;color:light-dark(#c03a1f,#ff8a66)}
