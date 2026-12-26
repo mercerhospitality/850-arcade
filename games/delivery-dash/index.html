@@ -69,6 +69,13 @@ button:focus-visible,.swatch:focus-visible{outline:3px solid var(--sun);outline-
 
 @media(max-width:600px){.logo{padding-top:66px}}
 
+/* with friends */
+.pw{max-width:560px;display:flex;flex-direction:column;gap:12px}.pw .btn{width:100%}.pl{margin:0;text-align:center;font-weight:600;font-size:17px}
+.pup{display:flex;align-items:center;gap:14px;padding:12px 14px;border-left:10px solid var(--c)}.pup canvas{width:112px;height:77px;flex:none;image-rendering:pixelated}.pup h3{font-family:var(--disp);font-weight:900;font-size:34px;line-height:1;margin:4px 0;text-transform:uppercase}.pup p{margin:0;font-weight:500}
+.pcars{display:flex!important;gap:4px;margin-top:4px}.pcars canvas{width:56px;height:38px;image-rendering:pixelated}.pd{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+table.board.pb td.b{color:var(--good)}.proute{flex-direction:column;align-items:stretch!important}.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pr button{min-height:44px;border:2px solid var(--line);border-radius:4px;font-weight:700;font-size:14px;padding:4px 8px}.pr button.on{background:var(--paper);color:#15171c}
+@media(max-width:420px){.pup canvas{width:80px;height:55px}.pup h3{font-size:28px}.pb td{padding:6px 4px}}
+
 /* rally list */
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .rally{display:block;text-align:left;width:100%;overflow:hidden}
@@ -4071,16 +4078,63 @@ const UI = (() => {
   const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
   const timeCells = (r) => '<td class="t">' + fmtTime(r.t) + '</td><td class="g">' + (r.gap > 0 ? '+' + r.gap.toFixed(2) : '') + '</td>';
 
+  // ----- with friends: two to four drivers take turns on the same runs, in the same buggy, and the lowest total wins.
+  // The best drive so far on each run is the ghost everyone after it has to chase. None of it touches the solo season
+  const PCAR = 'hopper', PDRV = [['Orange', 0], ['Blue', 1], ['Green', 3], ['White', 4]], PSET = { n: 2, runs: 3, ci: 0 };
+  let PT = null;
+  const pCol = (i) => cssCol(CAR_BY_ID[PCAR].paints[PDRV[i][1]].body), pCar = (i) => '<canvas width="64" height="44" data-pcar="' + i + '"></canvas>';
+  const pWho = () => (PT.k + PT.r) % PT.n; // a different driver goes first on each run
+  const pTotal = (i) => PT.times.reduce((a, q) => a + (q[i] || 0), 0);
+  function pStart() {
+    const l = COUNTRIES[PSET.ci].stages;
+    PT = { n: PSET.n, runs: PSET.runs === 3 ? l.slice() : [l[Math.floor(Math.random() * l.length)]], r: 0, k: 0, times: [[]], best: null, last: null };
+    show('pturn');
+  }
+  function pTurnDone(t, run) {
+    const i = pWho(), beat = PT.best;
+    PT.times[PT.r][i] = t;
+    PT.last = { i, t, gap: beat ? t - beat.t : null, out: !run };
+    if (run && (!beat || t < beat.t)) PT.best = { i, t, splits: run.splitT.slice(), data: packGhost(run.rec), car: PCAR, paint: PDRV[i][1] };
+    if (++PT.k >= PT.n) { PT.k = 0; PT.r++; PT.best = null; if (PT.r < PT.runs.length) PT.times.push([]); else PT.over = true; }
+  }
+  function pBoard() { // everyone, best total first. Drivers who still owe a run sit below those who have driven it
+    const cols = PT.times.filter(q => q.some(t => t)), rows = [];
+    for (let i = 0; i < PT.n; i++) rows.push({ i, n: PT.times.filter(q => q[i]).length, t: pTotal(i) });
+    rows.sort((a, b) => b.n - a.n || a.t - b.t);
+    return '<table class="board pb"><tbody>' + rows.map((q, k) => '<tr><td>' + (q.n ? k + 1 : '') + '</td><td><i class="pd" style="background:' + pCol(q.i) + '"></i>' + PDRV[q.i][0] + '</td>' + (PT.runs.length > 1 ? cols.map(c => { const b = Math.min(...c.filter(t => t)); return '<td class="g' + (c[q.i] === b ? ' b' : '') + '">' + (c[q.i] ? fmtTime(c[q.i]) : '–') + '</td>'; }).join('') : '') + '<td class="t">' + (q.n ? fmtTime(q.t) : '–') + '</td></tr>').join('') + '</tbody></table>';
+  }
   const SCREENS = {
+    party() {
+      const seg = (k, l) => '<div class="seg">' + l.map(o => '<button data-a="pset" data-k="' + k + '" data-v="' + o[0] + '" class="' + (PSET[k] === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
+      return '<section class="screen">' + bar('With friends', 'title', '<span></span>') + '<div class="scroll"><div class="set"><p class="note" style="padding:4px 14px 10px">One screen, one controller, pass it on. Everyone drives the same buggy on the same runs, chasing the ghost of the time to beat. Lowest total wins.</p>' +
+        '<div class="panel opt"><div><b>Drivers</b><span class="pcars">' + PDRV.slice(0, PSET.n).map((q, i) => pCar(i)).join('') + '</span></div>' + seg('n', [[2, '2'], [3, '3'], [4, '4']]) + '</div>' +
+        '<div class="panel opt"><div><b>Length</b><span>' + (PSET.runs === 3 ? 'All three runs on the route' : 'One run, picked at random') + '</span></div>' + seg('runs', [[1, '1 run'], [3, '3 runs']]) + '</div>' +
+        '<div class="panel opt proute"><div><b>Route</b><span>Every route is open here</span></div><div class="pr">' + COUNTRIES.map((c, i) => '<button data-a="pset" data-k="ci" data-v="' + i + '" class="' + (PSET.ci === i ? 'on' : '') + '">' + c.name + '</button>').join('') + '</div></div>' +
+        '<button class="btn go" data-a="pstart" style="margin:12px auto;min-width:220px">Start</button></div></div></section>';
+    },
+    pturn() {
+      const st = PT.runs[PT.r], i = pWho(), l = PT.last, b = PT.best;
+      const was = l ? '<p class="pl">' + PDRV[l.i][0] + ': <b>' + fmtTime(l.t) + '</b>' + (l.out ? ' · gave up' : l.gap == null ? '' : l.gap < 0 ? ' · new time to beat' : ' · ' + l.gap.toFixed(2) + ' s behind') + '</p>' : '';
+      return '<section class="screen">' + bar('Run ' + (PT.r + 1) + ' of ' + PT.runs.length, 'party', '<span></span>') + '<div class="scroll"><div class="wrap pw">' + was +
+        '<div class="plate pup" style="--c:' + pCol(i) + '">' + pCar(i) + '<div><span class="pix">' + st.name + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + '</span><h3>' + PDRV[i][0] + ', you’re up</h3><p>' + (b ? 'Beat ' + fmtTime(b.t) + ' by ' + PDRV[b.i][0] + '. Their ghost is on the road.' : 'First out. Set the time to beat.') + '</p></div></div>' +
+        '<button class="btn go" data-a="pgo">Drive</button>' + (l ? '<div class="panel side"><h3>So far</h3>' + pBoard() + '</div>' : '') + '</div></div></section>';
+    },
+    pend() {
+      const t = []; for (let i = 0; i < PT.n; i++) t.push([pTotal(i), i]); t.sort((a, b) => a[0] - b[0]);
+      const w = t[0][1], gap = t[1][0] - t[0][0];
+      return '<section class="screen">' + bar('Final times', 'party', '<span></span>') + '<div class="scroll"><div class="wrap pw"><div class="plate pup" style="--c:' + pCol(w) + '">' + pCar(w) + '<div><span class="pix">' + COUNTRIES[PSET.ci].name + ' · ' + (PT.runs.length > 1 ? 'three runs' : PT.runs[0].name) + '</span><h3>' + (gap < 0.005 ? 'Dead heat!' : PDRV[w][0] + ' wins!') + '</h3><p>' + (gap < 0.005 ? 'Not a hundredth in it. Settle it on the road.' : gap < 1 ? 'By ' + gap.toFixed(2) + ' s. That close.' : 'By ' + gap.toFixed(2) + ' s. Loser buys the oysters.') + '</p></div></div>' +
+        '<div class="panel side"><h3>Total</h3>' + pBoard() + '</div><button class="btn go" data-a="pstart">Rematch</button><button class="btn" data-a="party">Change the race</button></div></div></section>';
+    },
     title() {
+      PT = null;
       const sp = dailySpecial(), ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><a class="toarcade" href="../../index.html">All games</a><div class="logo"><h1 class="dd">Delivery<br>Dash</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">850</span></div>' +
         '<p>You drive deliveries all over the 850. Pizza, oysters, tacos, ice cream: grab the order in St. Andrews, hit the back roads, and get it there hot.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Next order' : 'Start dashing') + '<small>Run ' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         // the first visit gets one big button. The rest shows up after the first delivery
-        (!drove ? '<div class="row"><button class="btn sm" data-a="settings">Settings</button></div></div></section>' :
+        (!drove ? '<div class="row"><button class="btn sm" data-a="party">With friends</button><button class="btn sm" data-a="settings">Settings</button></div></div></section>' :
         '<button class="btn special' + (sp.done ? ' done' : '') + '" data-a="drive" data-v="daily"><b>Daily special</b><small>' + sp.st.name + { day: ' by day', sunset: ' at sunset', dusk: ' at dusk', night: ' at night' }[sp.tod] + (sp.done ? ' · delivered' : ' · +' + SPECIAL_PAY + ' tips') + '</small></button>' +
-        '<div class="row"><button class="btn sm" data-a="rallies">Routes</button><button class="btn sm" data-a="garage">Garage</button></div><div class="row"><button class="btn sm" data-a="cards">Postcards ' + cardCount() + '/21</button><button class="btn sm" data-a="settings">Settings</button></div>' +
+        '<div class="row"><button class="btn sm" data-a="rallies">Routes</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="party">Friends</button></div><div class="row"><button class="btn sm" data-a="cards">Postcards ' + cardCount() + '/21</button><button class="btn sm" data-a="settings">Settings</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/21 delivered</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> in tips</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>');
     },
     rallies() {
@@ -4157,6 +4211,7 @@ const UI = (() => {
     },
     pause() {
       const st = G.W.stage;
+      if (PT) return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + PDRV[pWho()][0] + ' driving · ' + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="pskip">Give up this turn</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="party">End the race</button></div></section>';
       return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">Run ' + (st.si + 1) + ' ' + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart run</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Back to the shop</button></div></section>';
     },
     results(o) {
@@ -4186,7 +4241,9 @@ const UI = (() => {
     if (!got) { q.globalCompositeOperation = 'source-in'; q.fillStyle = '#1b1e28'; q.fillRect(0, 0, b.cw, b.ch); }
     c.imageSmoothingEnabled = sc < 1; c.drawImage(t, (W - b.cw * sc) / 2, H - 2 - b.ch * sc, b.cw * sc, b.ch * sc);
   }
+  const pCars = () => document.querySelectorAll('[data-pcar]').forEach(cv => drawCar(cv, PCAR, PDRV[+cv.dataset.pcar][1], 0.5));
   const AFTER = {
+    party: pCars, pturn: pCars, pend() { pCars(); Audio2.medal(3); },
     cards() { // a few at a time, so the page opens at once
       const l = [...document.querySelectorAll('[data-card]')], go = () => { const t = performance.now(); while (l.length && performance.now() - t < 10) drawCard(l.shift()); if (l.length && screen === 'cards') requestAnimationFrame(go); }; go();
     },
@@ -4225,8 +4282,13 @@ const UI = (() => {
       case 'noerase': confirmReset = false; show('settings'); break;
       case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progress erased'); break;
       case 'full': try { if (document.fullscreenElement) document.exitFullscreen(); else $('stage').requestFullscreen().catch(() => toast('Full screen is not available here')); } catch (e) { toast('Full screen is not available here'); } break;
-      case 'drive': Audio2.click(); if (!Save.d.seen.help) show('help', v); else startStage(v); break;
-      case 'go': Save.d.seen.help = 1; Save.store(); startStage(v); break;
+      case 'party': Audio2.click(); PT = null; show('party'); break;
+      case 'pset': Audio2.click(); PSET[el.dataset.k] = +v; show('party'); { const q = $('ui').querySelector('[data-k="' + el.dataset.k + '"][data-v="' + v + '"]'); if (q && !touchMode) q.focus({ preventScroll: true }); } break;
+      case 'pstart': Audio2.click(); pStart(); break;
+      case 'pgo': Audio2.click(); if (!Save.d.seen.help) show('help', 'party'); else startStage(PT.runs[PT.r].id); break;
+      case 'pskip': pTurnDone(parOf(G.W.stage) * 2, null); show(PT.over ? 'pend' : 'pturn'); break;
+      case 'drive': PT = null; Audio2.click(); if (!Save.d.seen.help) show('help', v); else startStage(v); break;
+      case 'go': Save.d.seen.help = 1; Save.store(); startStage(v === 'party' ? PT.runs[PT.r].id : v); break;
       case 'resume': resume(); break;
       case 'pause': if (settingsFrom === 'pause') { show('pause'); } break;
       case 'restart': startStage(G.W.daily ? 'daily' : G.W.stage.id); break;
@@ -4256,13 +4318,13 @@ const UI = (() => {
     $('l-ss').textContent = st.country.rally + ' · Run ' + (st.si + 1) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = (st.shop ? 'Pickup: ' + SHOPS[st.shop].name + ' · ' + st.order + '. ' : '') + st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
     Audio2.music(true, 'race'); Audio2.silence();
-    const g = set().ghost ? Save.ghost(id) : null;
+    const g = PT ? PT.best : set().ghost ? Save.ghost(id) : null;
     const same = G.W && G.W.stage.id === id && !G.W.daily === !sp && G.W.bakedAll;
     const done = () => {
       $('loading').hidden = true; $('hud').hidden = false;
       noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0;
       $('h-notes').innerHTML = ''; $('h-tips').textContent = 'Tips 0'; $('h-trick').classList.remove('on'); $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true;
-      $('h-ss').textContent = st.shop ? SHOPS[st.shop].name + ' → ' + st.name : 'Run ' + (st.si + 1) + ' ' + st.name;
+      $('h-ss').textContent = PT ? PDRV[pWho()][0] + ' · ' + st.name : st.shop ? SHOPS[st.shop].name + ' → ' + st.name : 'Run ' + (st.si + 1) + ' ' + st.name;
       // split ticks on the progress bar
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
@@ -4270,7 +4332,7 @@ const UI = (() => {
       applySettings();
       G.W.bakedAll = true;
     };
-    loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g, tod: sp && sp.tod }).then(done);
+    loadStage(id, PT ? PCAR : Save.d.car, PT ? PDRV[pWho()][1] : Save.d.paint[Save.d.car] || 0, { ghost: g, tod: sp && sp.tod }).then(done);
   }
   function pause() { if (G.state !== 'race' || G.run.state === 'done') return; G.state = 'paused'; Audio2.silence(); show('pause'); }
   function resume() { if (G.state !== 'paused') return; show(''); G.state = 'race'; G.last = performance.now(); Audio2.music(true, 'race'); }
@@ -4349,18 +4411,23 @@ const UI = (() => {
       c.fillStyle = '#ff5a1f'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(inf.ox + (car.x - inf.m.x0) * inf.sc, inf.oy + (car.y - inf.m.y0) * inf.sc, 3.5, 0, TAU); c.fill(); c.stroke();
     }
     // results after a breath
-    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { show('results', results); if (results.medal) Audio2.medal(results.medal); }
+    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { if (results.party) { const q = results.party; results = null; show(q); return; } show('results', results); if (results.medal) Audio2.medal(results.medal); }
   };
   U.count = (n) => { const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'GO' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.9 : 1.2; };
   U.split = (run, i) => {
-    const best = Save.d.best[run.W.stage.id], e = $('h-delta'), t = run.splitT[i];
+    const best = PT ? PT.best : Save.d.best[run.W.stage.id], e = $('h-delta'), t = run.splitT[i];
     if (best && best.splits && best.splits[i] != null) { const d = t - best.splits[i]; e.textContent = fmtDelta(d); e.className = d <= 0 ? 'good' : 'bad'; }
     else { e.textContent = 'Split ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
   U.tips = (run) => { $('h-tips').textContent = 'Tips ' + run.tips; };
   U.trick = (label, n) => { const e = $('h-trick'); e.textContent = label + (n > 0 ? ' +' + n : ''); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); };
-  U.finish = (run) => { if (G.attract) return; results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Delivered!'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.party = () => !!PT;
+  U.finish = (run) => {
+    if (G.attract) return;
+    if (PT) { const b = PT.best; pTurnDone(run.finishT, run); results = { party: PT.over ? 'pend' : 'pturn' }; $('h-notes').innerHTML = ''; noteKey = ''; toast(!b || run.finishT < b.t ? 'Time to beat!' : 'Delivered!'); Audio2.call([b && run.finishT < b.t ? 'done_best' : 'done_ok']); return; }
+    results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Delivered!'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']);
+  };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
@@ -4553,7 +4620,7 @@ const FX = {
   coin(c, run) { if (G.attract) return; Audio2.coin(run.got); for (let k = 0; k < 6; k++) { const a = Math.random() * TAU; spawnP(1, c.x, c.y, 6, Math.cos(a) * 50, Math.sin(a) * 50, 70, 0.4, 1, 0, '#ffe27a'); } if (hasUI) UI.tips(run); },
   card(c, run) {
     if (G.attract) return;
-    const isNew = !Save.d.cards[c.id];
+    const isNew = !Save.d.cards[c.id] && !(hasUI && UI.party());
     if (isNew) { Save.d.cards[c.id] = 1; Save.store(); run.newCard = true; }
     for (let k = 0; k < 16; k++) { const a = Math.random() * TAU; spawnP(1, c.x, c.y, 8, Math.cos(a) * 70, Math.sin(a) * 70, 90, 0.6, 2, 0, k % 2 ? '#fffbe8' : '#ffd23f'); }
     if (hasUI) { Audio2.chime(); UI.tips(run); UI.trick(isNew ? 'Postcard ' + cardCount() + ' of ' + STAGES.length : 'Postcard!', 0); }

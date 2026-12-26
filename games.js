@@ -19,7 +19,7 @@ const GAMES = [
   "order": 2,
   "scoreLabel": "Points",
   "vibe": "all",
-  "news": "Beach Cup: four shootouts, and you take a turn in goal.",
+  "news": "Trick shots: twelve set pieces, 36 stars.",
   "slug": "kick"
  },
  {
@@ -30,7 +30,7 @@ const GAMES = [
   "order": 3,
   "scoreLabel": "Points",
   "vibe": "all",
-  "news": "Throwdowns against four baristas or a friend.",
+  "news": "Picture book: 18 pictures to practice, 54 stars.",
   "slug": "latte"
  },
  {
@@ -85,7 +85,7 @@ const GAMES = [
   "order": 4,
   "scoreLabel": "Score",
   "vibe": "all",
-  "news": "A nest with chicks to feed.",
+  "news": "Two gulls, one beach: play with a friend.",
   "slug": "fry-thief"
  },
  {
@@ -118,7 +118,7 @@ const GAMES = [
   "order": 7,
   "scoreLabel": "Pounds",
   "vibe": "all",
-  "news": "A second fishing spot at the St. Andrews marina.",
+  "news": "New scenery all the way down.",
   "focus": "14% 50%",
   "slug": "pier-pressure"
  },
@@ -133,7 +133,7 @@ const GAMES = [
   "vibe": "all",
   "music": true,
   "pad": true,
-  "news": "Driving help, and a postcard hidden on every run.",
+  "news": "Race your friends: pass it on, chase the ghost.",
   "slug": "delivery-dash"
  },
  {
