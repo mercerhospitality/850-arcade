@@ -52,7 +52,7 @@ const GAMES = [
   "order": 5,
   "scoreLabel": "Score",
   "vibe": "rowdy",
-  "news": "A fourth stage, and a captain behind the captain.",
+  "news": "Last One Standing: one life, endless waves.",
   "slug": "salty-st-andrews"
  },
  {
@@ -63,7 +63,7 @@ const GAMES = [
   "order": 1,
   "scoreLabel": "Score",
   "vibe": "rowdy",
-  "news": "A fourth stage: New Year's Eve by the City Pier.",
+  "news": "Last One Standing: one life, endless waves.",
   "slug": "florida-man"
  },
  {
