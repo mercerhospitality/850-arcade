@@ -134,6 +134,10 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
 .seg button{flex:1;min-height:40px;border-radius:8px;background:transparent;color:var(--ink);font-size:13px;padding:4px}
 .seg[data-k=veh],.seg[data-k=race]{flex-wrap:wrap}.seg[data-k=race] button{flex:1 1 45%}#hud.race #stars,#hud.race #evt{display:none}#hud.race #clock{font-size:34px;font-variant-numeric:tabular-nums}.seg[data-k=veh] button{flex:1 1 28%}.seg button small{display:block;font-size:11px;opacity:.75}.seg button.lock{opacity:.55}
 #startB{position:sticky;bottom:0;z-index:2}
+#town{display:block;width:100%;aspect-ratio:1.72;border:3px solid #141414;border-radius:12px;background:#2e8db3;margin:8px 0 0}
+.card .key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:12px;margin:6px 0}.key span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #141414;margin-right:5px;vertical-align:-2px;background:#fff}.key .k2::before{background:#d6322b}.key .k3::before{background:#f6c343}.key .k4::before{background:#3aa0ff;border-radius:2px;transform:rotate(45deg) scale(.85)}
+#pauseOv .card{max-width:min(620px,max(430px,calc((100vh - 330px)*1.72)))}
+@media (max-height:520px) and (orientation:landscape){#pauseOv .card{max-width:760px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 16px;padding:12px 16px}#pauseOv .card>*{grid-column:2}#pauseOv .card>p:not(.key){display:none}#pauseOv #town{grid-column:1;grid-row:1/5;margin:0}#pauseOv .key{grid-column:1;grid-row:5}#pauseOv .logo b{font-size:24px}#pauseOv .jumps{grid-column:1/-1}}
 .jumps{margin:6px 0 10px;text-align:left}.jumps summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px}.jumps .jl{max-height:190px;overflow:auto}
 .moreB{min-height:44px;background:none;border:0;color:var(--ink);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .seg button.on{background:var(--ink);color:#fff}
@@ -207,6 +211,8 @@ ul.gl,.gl ul{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:
   <div class="card">
     <div class="logo"><b>ON BREAK</b></div>
     <p>The pies are keeping warm. Mostly.</p>
+    <canvas id="town" role="img" aria-label="Map of Panama City with your car, the Slice House shops and your deliveries"></canvas>
+    <p class="key"><span class="k1">You</span><span class="k2">Slice House</span><span class="k3" id="k3">Drop off</span><span class="k4">Jump to find</span></p>
     <ul class="gl" id="goalsP"></ul>
     <button class="big pri" id="resumeB">Back to it</button>
     <button class="alt" id="quitB">End shift</button>
@@ -1104,7 +1110,7 @@ function clearCam(t){for(let f=1;f>.3;f-=.12){const x=lerp(pos.x,t.x,f),z=lerp(p
 function start(){mode=opts.mode;tod=opts.tod;setTOD(tod);initAudio();reset();newGoals();state='count';cdT=3.6;
  $('#titleOv').style.display='none';$('#overOv').style.display='none';$('#hud').style.display='block';if(MOB)$('#touch').style.display='block';
  $('#clock').style.visibility=mode==='joy'?'hidden':'visible';$('#cnt').textContent=mode==='joy'?'Joyride':mode==='race'?course().n:'0 delivered';$('#hud').classList.toggle('race',mode==='race');if(mode==='race'){$('#clock').classList.remove('low');$('#clock').textContent='0:00.0';$('#cash').textContent=`1/${course().g.length-1}`;$('#objline').textContent=`First gate: ${course().g[1].n}`;$('#dist').textContent='';}}
-function pause(){state='pause';$('#pauseOv').style.display='flex';$('#quitB').textContent=mode==='joy'?'End joyride':mode==='race'?'Stop racing':'End shift';quiet();}
+function pause(){state='pause';$('#pauseOv').style.display='flex';$('#quitB').textContent=mode==='joy'?'End joyride':mode==='race'?'Stop racing':'End shift';quiet();drawTown();}
 function resume(){state='play';$('#pauseOv').style.display='none';last=performance.now();}
 function quiet(){if(sirenG)sirenG.gain.value=0;if(eng)eng.quiet();if(skidG){skidG.gain.value=0;boostG.gain.value=0;}}
 const RANKS=[[1100,'S','Pizza legend. The bay fears you.'],[700,'A','Hall of fame material.'],[400,'B','The kitchen loves you.'],[220,'C','Solid shift.'],[90,'D','Rookie numbers.'],[0,'E','Rough shift. The oven believes in you.']];
@@ -1206,6 +1212,20 @@ function drawMap(tx,tz){const S=248,span=300,k=S/span;mc.save();mc.fillStyle='#2
  if(mode==='shift'){if(!bag.length)SHOPS.forEach(s=>dot(s.px,s.pz,'#d6322b',10));else bag.forEach(o=>dot(o.l.dp.x,o.l.dp.z,'#f6c343',10));}
  if(mode==='race'&&gates.length){const G=course().g,q=G[gateI+1];if(q)dot(q.x,q.z,'#fff',7);if(ghost&&ghost.visible)dot(ghost.position.x,ghost.position.z,'#9fe0ff',7);if(G[gateI])dot(G[gateI].x,G[gateI].z,'#f6c343',10);}
  mc.restore();mc.fillStyle='#fff';mc.strokeStyle='#141414';mc.lineWidth=3;mc.beginPath();mc.moveTo(S/2,S/2-13);mc.lineTo(S/2+9,S/2+9);mc.lineTo(S/2-9,S/2+9);mc.closePath();mc.fill();mc.stroke();}
+
+// the whole town, north up, on the pause screen
+function drawTown(){const c=$('#town'),cw=c.clientWidth;if(!cw)return;const D=Math.min(2,devicePixelRatio||1),W=c.width=Math.round(cw*D),H=c.height=Math.round(cw/1.72*D),g=c.getContext('2d'),k=W/1412,X=x=>(x+806)*k,Z=z=>(z+336)*k,u=clamp(cw/390,1,1.45)*D;
+ g.drawImage(mmCv,X(QX0),Z(QZ0),QW*k,QH*k);g.lineJoin=g.lineCap='round';g.textAlign='center';g.textBaseline='middle';
+ const T=(t,x,z,px,col,turn)=>{g.save();g.font=`bold ${px*u}px Arial,Helvetica,sans-serif`;const m=g.measureText(t).width/2+5*u;g.translate(turn?X(x):clamp(X(x),m,W-m),turn?Math.max(Z(z),m):Z(z));if(turn)g.rotate(-Math.PI/2);g.lineWidth=3.2*u;g.strokeStyle=col?'#0f4f68':'#fff';g.strokeText(t,0,0);g.fillStyle=col||'#141414';g.fillText(t,0,0);g.restore();};
+ T('23rd St',300,-86,9);T('15th St',300,0,9);T('11th St',300,41,9);T('Beck Ave',-288,-225,9,0,1);T('Harrison Ave',0,-225,9,0,1);T('Tyndall Pkwy',454,-215,9,0,1);if(cw>450)T('US 98',-405,-86,9);
+ T('Hathaway Bridge',-660,-172,9,'#fff');T('To Panama',-700,-104,9,'#fff');T('City Beach',-700,-104+13*u/k,9,'#fff');T('St. Andrews',cw<450?-450:-400,30,10,'#ffe58a');T('St. Andrews Bay',-20,285,12,'#fff');T('Downtown',-66,95,10);T('DuPont Bridge',340,430,9,'#fff');
+ if(pathPts.length>1&&mode!=='joy'){g.beginPath();pathPts.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.strokeStyle='#141414';g.lineWidth=5*u;g.stroke();g.strokeStyle='#ffd23a';g.lineWidth=2.8*u;g.stroke();}
+ for(const j of JUMPS)if(!jumps[j.n]){g.save();g.translate(X(j.p.x),Z(j.p.z));g.rotate(Math.PI/4);g.fillStyle='#3aa0ff';g.strokeStyle='#141414';g.lineWidth=1.4*u;g.fillRect(-3.2*u,-3.2*u,6.4*u,6.4*u);g.strokeRect(-3.2*u,-3.2*u,6.4*u,6.4*u);g.restore();}
+ const dot=(x,z,col,q)=>{g.fillStyle=col;g.strokeStyle='#141414';g.lineWidth=1.8*u;g.beginPath();g.arc(X(x),Z(z),q*u,0,7);g.fill();g.stroke();};
+ for(const h of SHOPS)dot(h.px,h.pz,'#d6322b',5.5);if(mode==='shift')bag.forEach(o=>dot(o.l.dp.x,o.l.dp.z,'#f6c343',5.5));if(mode==='race'&&gates[0]!==undefined){const q=course().g[gateI];if(q)dot(q.x,q.z,'#f6c343',5.5);}
+ $('#k3').textContent=mode==='race'?'Next gate':'Drop off';$('#k3').style.display=mode==='joy'||mode==='shift'&&!bag.length?'none':'';
+ g.translate(X(clamp(pos.x,-790,590)),Z(clamp(pos.z,-322,470)));g.rotate(Math.PI-heading);g.fillStyle='#fff';g.strokeStyle='#141414';g.lineWidth=2.2*u;g.beginPath();g.moveTo(0,-9*u);g.lineTo(6.5*u,7*u);g.lineTo(0,3.5*u);g.lineTo(-6.5*u,7*u);g.closePath();g.stroke();g.fill();}
+addEventListener('resize',()=>{if(state==='pause')drawTown();});
 
 // ================= UPDATE =================
 // Picture quality steps down on its own until the game runs smoothly, and remembers the setting for a few days.
