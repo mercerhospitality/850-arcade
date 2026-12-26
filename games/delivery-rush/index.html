@@ -263,17 +263,17 @@ const SHOPS=[
 // Real places, in their real order along Beck Ave and around downtown. Distances are squeezed to fit the map.
 // f: which way the front looks (x, z). go: where a delivery stops.
 const PLACES=[
- {n:"Hunt's Oyster Bar",k:'hunts',x:-271,z:-67,w:17,d:13,f:[-1,0]},
- {n:'FINNS',k:'finns',x:-271,z:-47,w:16,d:13,f:[-1,0]},
+ {n:"Hunch's Oyster Bar",k:'hunts',x:-271,z:-67,w:17,d:13,f:[-1,0]},
+ {n:'GILLS',k:'finns',x:-271,z:-47,w:16,d:13,f:[-1,0]},
  {n:'Publishing Museum',k:'museum',x:-271,z:-25,w:19,d:12,f:[-1,0]},
- {n:'Sunjammers',k:'sun',x:-304,z:-68,w:15,d:12,f:[1,0]},
- {n:"St. Andy's",k:'andys',x:-304,z:-50,w:15,d:12,f:[1,0]},
- {n:'Drews Ice Cream',k:'drews',x:-303,z:26,w:12,d:11,f:[0,1],road:[-303,41]},
- {n:'Amavida Coffee',k:'amavida',x:-317.5,z:26,w:14,d:11,f:[0,1],road:[-316,41]},
- {n:"Uncle Ernie's",k:'ernies',x:-343,z:34,w:16,d:13,f:[1,0],road:[-322,40]},
+ {n:'Moonjammers',k:'sun',x:-304,z:-68,w:15,d:12,f:[1,0]},
+ {n:"St. Randy's",k:'andys',x:-304,z:-50,w:15,d:12,f:[1,0]},
+ {n:'Blues Ice Cream',k:'drews',x:-303,z:26,w:12,d:11,f:[0,1],road:[-303,41]},
+ {n:'Mocha Vida Coffee',k:'amavida',x:-317.5,z:26,w:14,d:11,f:[0,1],road:[-316,41]},
+ {n:"Uncle Bernie's",k:'ernies',x:-343,z:34,w:16,d:13,f:[1,0],road:[-322,40]},
  {n:'St. Andrews Marina',k:'marina',x:-352,z:62,w:1,d:1,f:[0,1],road:[-322,44],r:6},
  {n:'Martin Theatre',k:'martin',x:-18,z:110,w:16,d:14,f:[1,0],road:[-5,110],r:16},
- {n:"Bayou Joe's",k:'joes',x:224,z:84,w:14,d:12,f:[0,-1],road:[224,44],r:4},
+ {n:"Bayou Moe's",k:'joes',x:224,z:84,w:14,d:12,f:[0,-1],road:[224,44],r:4},
  {n:'Water tower',k:'tower',x:92,z:-58,w:9,d:9,f:[-1,0],road:[76,-58],r:12},
 ];
 const RESERVED=[...PLACES.map(p=>[p.x,p.z,p.r||13]),[-338,14,10],...SHOPS.map(s=>[s.x,s.z,20]),[-271,27.5,12],[-470,-60,30]];
@@ -600,37 +600,37 @@ const BUILD={
   T.box(w,.35,d+.4,'#f7f4ea',0,4.1,0);T.box(w-1,2.4,.3,'#1d232d',0,5.7,f-2.3);T.box(w,.25,.25,'#f7f4ea',0,5.2,f-.1);for(let i=0;i<9;i++)T.box(.14,1.1,.14,'#f7f4ea',-w/2+.4+i*(w-.8)/8,4.7,f-.1);
   for(const x of[-w/2+.6,w/2-.6]){T.box(1.1,4.2,1.1,'#8d8f92',x,2.1,f+.2);T.box(.5,3.6,.5,'#f7f4ea',x,6,f-.1);}
   T.gable(w+2.4,3.4,d+1.6,'#22386b',0,7.6,0);T.gable(w-1,2.6,.3,'#f7c928',0,7.7,f+.75);T.windows(3,2.2,1.8,2,f+.05,4);T.box(1.6,2.8,.3,'#22386b',6.4,1.4,f+.05);
-  T.sign("HUNT'S",NONE,'#1d2f5c',7,1.8,0,8.7,f+.95);T.sign('OYSTER BAR','#22386b','#f7f4ea',8,1.1,0,3.6,f+.12);},
+  T.sign("HUNCH'S",NONE,'#1d2f5c',7,1.8,0,8.7,f+.95);T.sign('OYSTER BAR','#22386b','#f7f4ea',8,1.1,0,3.6,f+.12);},
  // barn-red posts and pergola, bamboo panels, turquoise board, arrow sign
  finns(T,w,d,f){T.box(w*.55,4,d*.6,'#9c3a2b',-w*.2,2,-d*.18);T.box(w*.6,.4,d*.7,'#c9a565',-w*.2,4.2,-d*.18);T.box(4.6,2.4,.2,'#ffdf9a',-w*.2,2.2,d*.13);T.box(5.4,.3,1.6,'#34b0ac',-w*.2,3.6,d*.13+.7,.25);
   for(const x of[1,7.4])for(const z of[-4,0,4])T.box(.4,4.2,.4,'#8a2f24',x,2.1,z);for(let i=0;i<7;i++)T.box(7.6,.25,.3,'#8a2f24',4.2,4.3,-4.6+i*1.5);T.box(.25,1.6,9,'#d3b36c',7.6,.8,0);
   for(const[x,z]of[[3,-2],[5.4,1.6]]){T.pole(.7,.15,'#e8d7ae',x,1,z);T.pole(.1,1,'#6b4a2c',x,.5,z);}
   for(let i=0;i<9;i++)T.box(.3,1.5,.12,i%2?'#d3b36c':'#c4a157',-w/2+.4+i*.8,.75,f-.2);
-  T.sign('FINNS','#1f9f9b','#fff6d8',5.2,1.7,-3,5.4,d*.13+.1);T.box(5.4,1.9,.2,'#f4ead0',-3,5.4,d*.13-.05);
-  T.pole(.12,3.4,'#6b4a2c',1.4,1.7,f+.3);T.box(2.6,.7,.15,'#f7f4ea',1.4,3,f+.3);T.sign('LITTLE VILLAGE','#f7f4ea','#8a2f24',2.5,.6,1.4,3,f+.4);},
+  T.sign('GILLS','#1f9f9b','#fff6d8',5.2,1.7,-3,5.4,d*.13+.1);T.box(5.4,1.9,.2,'#f4ead0',-3,5.4,d*.13-.05);
+  T.pole(.12,3.4,'#6b4a2c',1.4,1.7,f+.3);T.box(2.6,.7,.15,'#f7f4ea',1.4,3,f+.3);T.sign('TINY VILLAGE','#f7f4ea','#8a2f24',2.5,.6,1.4,3,f+.4);},
  // long low weathered brick with tall narrow windows and painted lettering
  museum(T,w,d,f){T.box(w,5,d,'#a5522f',0,2.5,0);for(let i=0;i<9;i++)T.box(w+.05,.07,d+.05,i%2?'#8f4426':'#b86540',0,.5+i*.5,0);T.box(w+.5,.5,d+.5,'#33302f',0,5.2,0);T.box(w+.2,.5,d+.2,'#c26e49',0,4.75,0);
   T.windows(7,.9,2.1,2,f+.03,2.4,'#25323f','#efe5cf');T.sign('PANAMA CITY PUBLISHING CO.','#a5522f','#f3e6c8',15,1,0,4,f+.1);T.box(2,.2,1.2,'#5b8a3c',-7,.3,f+1);for(let i=0;i<6;i++)T.ball(.3,['#e8589a','#f6c343','#fff'][i%3],-8+i*.5,.7,f+1);},
  // off-white painted brick, turquoise wall, blue hanging sign, bikes and kayaks out front
  sun(T,w,d,f){T.box(w*.72,4.6,d,'#ece6d6',-w*.14,2.3,0);T.box(w*.28,3.8,d-1,'#2fb5b0',w*.36,1.9,-.5);T.box(w*.72+.3,.5,d+.3,'#d6cdb8',-w*.14,4.7,0);for(let i=0;i<4;i++){const x=-6.4+i*2.6;T.box(1.2,2.6,.15,'#cfc6b0',x,2.1,f);T.box(.9,2.3,.25,'#24384a',x,2.1,f);}
-  T.box(4.6,1.5,.25,'#1f66b8',-w*.14,5.8,f+.2);T.sign('SUNJAMMERS','#1f66b8','#ffffff',4.5,1.4,-w*.14,5.8,f+.35);T.pole(.06,1,'#444',-3.6,5.1,f+.2);T.pole(.06,1,'#444',-.6,5.1,f+.2);
+  T.box(4.6,1.5,.25,'#1f66b8',-w*.14,5.8,f+.2);T.sign('MOONJAMMERS','#1f66b8','#ffffff',4.5,1.4,-w*.14,5.8,f+.35);T.pole(.06,1,'#444',-3.6,5.1,f+.2);T.pole(.06,1,'#444',-.6,5.1,f+.2);
   for(let i=0;i<4;i++)T.ball(.42,['#35b04a','#2f7fd6','#f6c343','#e8582c'][i],3+i*1.1,1.7,f+.4,4);
   for(let i=0;i<3;i++){const x=-6+i*2;T.pole(.42,.08,'#2a2a2a',x-.5,.45,f+1,.42,1.57);T.pole(.42,.08,'#2a2a2a',x+.6,.45,f+1,.42,1.57);T.box(1.1,.1,.1,['#e8582c','#35b0ac','#f6c343'][i],x+.05,.85,f+1);}},
  // red brick below, cream above, iron chairs
  andys(T,w,d,f){T.box(w,2.8,d,'#a4482f',0,1.4,0);T.box(w,2.4,d,'#f0e6cb',0,4,0);T.box(w+.3,.3,d+.3,'#7d3523',0,2.85,0);T.box(w+.4,.4,d+.4,'#6b6256',0,5.35,0);T.windows(3,2.4,1.5,1.7,f+.03,4.2,'#1f2c22','#2c2620');T.box(1.5,2.5,.25,'#23402e',5.9,1.25,f);
-  T.sign("ST. ANDY'S",NONE,'#1f4d33',8,1.6,-1,4.15,f+.1);T.sign('OPEN','#141414','#ff5a4e',1.5,.6,-4.2,1.9,f+.25);
+  T.sign("ST. RANDY'S",NONE,'#1f4d33',8,1.6,-1,4.15,f+.1);T.sign('OPEN','#141414','#ff5a4e',1.5,.6,-4.2,1.9,f+.25);
   for(const x of[-5,-1.5,2]){T.pole(.6,.08,'#222',x,.9,f+1.4);T.pole(.07,.9,'#222',x,.45,f+1.4);T.box(.5,.08,.5,'#222',x+1,.5,f+1.4);T.box(.5,.7,.06,'#222',x+1,.8,f+1.65);}},
  // tan-gray walls, big white small-paned windows, bright blue
  drews(T,w,d,f){T.box(w,4.6,d,'#cbbfa8',0,2.3,0);T.box(w+.5,.5,d+.5,'#1f78d8',0,4.8,0);for(const x of[-3.4,3.4]){T.box(4,2.8,.15,'#f7f7f2',x,2,f);T.box(3.6,2.4,.25,'#35506a',x,2,f);for(let i=1;i<4;i++)T.box(.12,2.4,.3,'#f7f7f2',x-1.8+i*.9,2,f);T.box(3.6,.12,.3,'#f7f7f2',x,2,f);}
-  T.box(1.6,2.8,.25,'#1f78d8',0,1.4,f);T.box(w-1,.2,1.8,'#1f78d8',0,3.6,f+.8,.3);T.sign('DREWS','#1f78d8','#ffffff',6.4,1.5,0,5.7,f+.1);T.box(6.6,1.7,.3,'#f7f7f2',0,5.7,f-.12);
+  T.box(1.6,2.8,.25,'#1f78d8',0,1.4,f);T.box(w-1,.2,1.8,'#1f78d8',0,3.6,f+.8,.3);T.sign('BLUES','#1f78d8','#ffffff',6.4,1.5,0,5.7,f+.1);T.box(6.6,1.7,.3,'#f7f7f2',0,5.7,f-.12);
   T.pole(.75,1.8,'#d59a55',-4.9,6.1,1,.05);T.ball(.85,'#f7a8c4',-4.9,7.3,1);},
  // tan stucco, white columns, dark-framed windows, one orange awning
  amavida(T,w,d,f){T.box(w,5.6,d,'#dcc39c',0,2.8,0);T.box(w+.5,.5,d+.5,'#f4eee0',0,5.8,0);for(let i=0;i<5;i++)T.box(.7,5,.7,'#f7f4ea',-w/2+.4+i*(w-.8)/4,2.5,f+.3);T.windows(4,2,3,2.1,f+.03,3.3,'#2a3542','#2a2622');
-  T.box(3.6,.2,1.9,'#e8772c',1.65,3.9,f+1.1,.3);T.sign('AMAVIDA',NONE,'#4a2f1d',6.5,1.2,0,4.75,f+.7);for(const x of[-4.8,4.8]){T.pole(.6,.08,'#8f969c',x,.9,f+1.6);T.pole(.07,.9,'#8f969c',x,.45,f+1.6);}},
+  T.box(3.6,.2,1.9,'#e8772c',1.65,3.9,f+1.1,.3);T.sign('MOCHA VIDA',NONE,'#4a2f1d',6.5,1.2,0,4.75,f+.7);for(const x of[-4.8,4.8]){T.pole(.6,.08,'#8f969c',x,.9,f+1.6);T.pole(.07,.9,'#8f969c',x,.45,f+1.6);}},
  // two-story yellow clapboard, gray metal gables with string lights, screened porch
  ernies(T,w,d,f){T.box(w-3,7.4,d-3,'#f0d35c',0,3.7,-.8);for(let y=1;y<7;y++)T.box(w-2.95,.07,d-2.95,'#d8b93f',0,y,-.8);T.box(w,.3,d,'#cfd3d5',0,.4,0);T.box(w,.3,d,'#cfd3d5',0,3.8,0);for(let i=0;i<6;i++)T.box(.3,3.6,.3,'#eef0ee',-w/2+.3+i*(w-.6)/5,2.1,f-.2);
   T.box(w-1.4,2.6,.2,'#4a5358',0,5.4,f-.9);T.box(w,1,.12,'#eef0ee',0,4.4,f-.15);T.gable(w+.8,3.6,d,'#939ba2',0,7.4,0);T.gable(w-3.4,2.6,.2,'#f0d35c',0,7.5,f+.02);
-  for(let i=0;i<13;i++){const t=(i-6)/6;T.ball(.16,'#fff3c0',t*(w/2+.2),7.5+(1-Math.abs(t))*3.4,f+.2);}T.sign("UNCLE ERNIE'S",NONE,'#ffffff',11,1.5,0,2.4,f+.15);T.box(11.4,1.7,.1,'#c79f2a',0,2.4,f+.02);T.windows(2,1.4,1.6,8.4,f+.12,2.4,'#2b3a4c');},
+  for(let i=0;i<13;i++){const t=(i-6)/6;T.ball(.16,'#fff3c0',t*(w/2+.2),7.5+(1-Math.abs(t))*3.4,f+.2);}T.sign("UNCLE BERNIE'S",NONE,'#ffffff',11,1.5,0,2.4,f+.15);T.box(11.4,1.7,.1,'#c79f2a',0,2.4,f+.02);T.windows(2,1.4,1.6,8.4,f+.12,2.4,'#2b3a4c');},
  // docks, pilings, charter boats, a shrimp boat and the old schooner
  marina(T){for(let i=0;i<4;i++){T.box(1.6,.3,20,'#9b7d58',-16+i*13,.1,6);for(let k=0;k<5;k++)for(const sd of[-1,1])T.pole(.22,3.4,'#6d5238',-16+i*13+sd,.1,-3+k*4.5);}T.box(44,.3,2,'#a98a63',2,.1,-4);
   const boat=(x,z,L,hull,cab)=>{T.box(L*.36,1.1,L,hull,x,.1,z);T.box(L*.25,1,L*.3,hull,x,.2,z+L*.58,0,.785);T.box(L*.26,1.5,L*.34,cab,x,1.4,z-L*.08);T.box(L*.3,.15,L*.42,'#f7f4ea',x,2.2,z-L*.08);};
@@ -639,7 +639,7 @@ const BUILD={
   T.box(3.4,1.4,15,'#f4f2ea',-23,.1,12);T.box(3.5,.3,15.1,'#2a2a2a',-23,-.3,12);for(const z of[7.5,14]){T.pole(.2,14,'#b98a52',-23,7,z);T.box(.12,8,4.4,'#f3ead2',-23,6.4,z+2.4,.08);}T.pole(.1,6,'#b98a52',-23,1.4,21.5,.1,1.3);
   T.box(8,2.2,.3,'#3f5b78',22,2.6,-7);T.pole(.15,3,'#6d5238',19,1.3,-7);T.pole(.15,3,'#6d5238',25,1.3,-7);T.sign('ST. ANDREWS MARINA','#3f5b78','#f2cf72',7.8,2,22,2.6,-7.2,'bold 44px Georgia,serif').rotation.y=Math.PI;},
  joes(T,w,d,f){for(let i=0;i<4;i++)for(const z of[-5,0,5])T.pole(.28,5,'#6d5238',-6+i*4,-.6,z);T.box(w+3,.4,d+3,'#a98a63',0,1.7,0);T.box(w-1,3.4,d-3,'#7fa6a0',0,3.6,-1);T.gable(d-1,2.6,.1,'#8a8f93',0,5.3,0);T.box(w+1,.3,d+.6,'#8d9499',0,5.4,0,.06);T.windows(4,1.6,1.5,3.7,f-2.4,3);
-  T.box(2.4,.3,34,'#a98a63',5,.35,f+16,-.035);for(let k=0;k<6;k++)T.pole(.18,3,'#6d5238',6.3,-.3,f+3+k*5.5);T.box(8.4,1.7,.2,'#f4ead0',0,7,f-.2);T.sign("BAYOU JOE'S",'#f4ead0','#8a2f24',8,1.4,0,7,f-.05);},
+  T.box(2.4,.3,34,'#a98a63',5,.35,f+16,-.035);for(let k=0;k<6;k++)T.pole(.18,3,'#6d5238',6.3,-.3,f+3+k*5.5);T.box(8.4,1.7,.2,'#f4ead0',0,7,f-.2);T.sign("BAYOU MOE'S",'#f4ead0','#8a2f24',8,1.4,0,7,f-.05);},
  // downtown movie house: stepped Art Deco front, lit marquee with a round clock
  martin(T,w,d,f){T.box(w,11,d,'#e6d3ae',0,5.5,0);T.box(w*.62,13.4,d-.6,'#efe0c0',0,6.7,.4);T.box(w*.3,15,1.4,'#f6ead0',0,7.5,f-.3);for(const x of[-1.6,0,1.6])T.box(.35,6,.3,'#2f8f8a',x,11,f+.5);for(const x of[-4.2,4.2]){T.box(.4,8,.3,'#c2412f',x,8.6,f+.2);T.box(1.2,3.2,.2,'#2b3a4c',x*1.5,8.6,f+.1);}
   T.box(w-1,1.9,3.4,'#1a1a1c',0,4.6,f+1.5);T.box(w-.6,.2,3.8,'#ffd23a',0,5.6,f+1.5);T.box(w-.6,.2,3.8,'#ffd23a',0,3.6,f+1.5);for(let i=0;i<14;i++)T.ball(.13,'#fff3c0',-w/2+1+i*(w-2)/13,3.75,f+3.4);
@@ -1042,10 +1042,10 @@ function stepEvents(dt){if(mode!=='shift')return;evtT-=dt;const el=$('#evt');
 // Gates between real places, against medal times and a see-through copy of your own best run.
 // p: gate spots, snapped to the nearest road. The first is the start line. m: gold, silver and bronze in seconds.
 const RACES=[
- {n:'Beck Ave Dash',laps:2,m:[49,58,72],p:[['Slice House',-288,17],["Hunt's Oyster Bar",-288,-64],['Lisenby Ave',-161,-50],['11th St',-200,41],['Beach Dr',-225,68],['St. Andrews Marina',-318,41]]},
- {n:'Downtown Cruise',laps:1,m:[37,45,58],p:[['Slice House',0,22],['Martin Theatre',0,110],['Beach Dr',95,152],["Bayou Joe's",214,41],['23rd St',200,-86],['Water tower',69,-58],['15th St',35,0],['Slice House',0,18]]},
+ {n:'Beck Ave Dash',laps:2,m:[49,58,72],p:[['Slice House',-288,17],["Hunch's Oyster Bar",-288,-64],['Lisenby Ave',-161,-50],['11th St',-200,41],['Beach Dr',-225,68],['St. Andrews Marina',-318,41]]},
+ {n:'Downtown Cruise',laps:1,m:[37,45,58],p:[['Slice House',0,22],['Martin Theatre',0,110],['Beach Dr',95,152],["Bayou Moe's",214,41],['23rd St',200,-86],['Water tower',69,-58],['15th St',35,0],['Slice House',0,18]]},
  {n:'Beach Run',laps:1,m:[50,60,76],p:[['Callaway',490,230],['Tyndall Pkwy',454,120],['15th St',400,0],['Transmitter Rd',357,-50],['23rd St',270,-86],['Harrison Ave',30,-86],['Lisenby Ave',-130,-86],['US 98',-380,-60],['Hathaway Bridge',-690,-140]]},
- {n:'Bridge to Bridge',laps:1,m:[70,84,105],p:[['Hathaway Bridge',-680,-140],['US 98',-380,-60],["St. Andy's",-288,-48],['Drews Ice Cream',-270,53],['Beach Dr',-120,110],['Martin Theatre',0,105],['MLK Blvd',69,60],["Bayou Joe's",224,41],['Transmitter Rd',340,41],['Tyndall Pkwy',454,150],['DuPont Bridge',454,500]]}];
+ {n:'Bridge to Bridge',laps:1,m:[70,84,105],p:[['Hathaway Bridge',-680,-140],['US 98',-380,-60],["St. Randy's",-288,-48],['Blues Ice Cream',-270,53],['Beach Dr',-120,110],['Martin Theatre',0,105],['MLK Blvd',69,60],["Bayou Moe's",224,41],['Transmitter Rd',340,41],['Tyndall Pkwy',454,150],['DuPont Bridge',454,500]]}];
 for(const r of RACES){const one=r.p.map(([n,x,z])=>{const a=nearestRoad(x,z);return{n,x:a.x,z:a.z,ux:a.s.ux,uz:a.s.uz,w:a.s.w};});r.g=[];for(let l=0;l<r.laps;l++)r.g.push(...one);if(r.laps>1)r.g.push(one[0]);}
 const MEDALS=['Gold','Silver','Bronze'],MCOL=['#e0a800','#8e9aa3','#b87333'];
 let bests=store.get('sh-races',{}),raceI=0,gateI=0,raceT=0,splits=[],trail=[],gates=[],ghost=null,ghostRun=null,raceDone=false;

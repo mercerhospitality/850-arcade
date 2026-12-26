@@ -1447,21 +1447,21 @@ function vPylon(o) {
   for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) { const ch = ic.p[r][c]; if (ch === '.') continue; for (const y of [0, 3]) v.set(2 + c, y, 32 - r, ic.k[ch], 2); }
   return v;
 }
-// Slice House, St. Andy's, Amavida, FINNS, Hunt's, Drews and Uncle Ernie's are real St. Andrews places, in their real colors. The rest are made up.
+// Slice House is real. St. Randy's, Mocha Vida, GILLS, Hunch's, Blues and Uncle Bernie's are made up, with a nod to the neighborhood. The rest are made up.
 const SHOPS = {
   slice: { name: 'Slice House', icon: 'pizza', wall: 0xa8382e, trim: 0x1c1a1c, awn: 0x1c1a1c, awn2: 0xd6322b, roof: 0x8f949c, brick: 1 },
   biscuit: { name: 'Lakeside Biscuit Barn', icon: 'chicken', wall: 0xb8453a, trim: 0xf5f1e6, awn: 0xf6c62c, roof: 0x5a5a62 },
   donut: { name: 'Deer Point Donuts', icon: 'donut', wall: 0xf8e6ee, trim: 0xd96a9a, awn: 0xf29ab8, roof: 0x7a7a82 },
-  burger: { name: "St. Andy's Sports Pub", icon: 'burger', wall: 0xa85038, trim: 0xf1e6cc, awn: 0x1f5a3a, roof: 0x5a5a62, brick: 1 },
+  burger: { name: "St. Randy's Sports Pub", icon: 'burger', wall: 0xa85038, trim: 0xf1e6cc, awn: 0x1f5a3a, roof: 0x5a5a62, brick: 1 },
   bbq: { name: 'Two Church BBQ', icon: 'bbq', wall: 0x8a5a3a, trim: 0x2a2a30, awn: 0xd9372e, awn2: 0x2a2a30, roof: 0x4a4a52 },
-  coffee: { name: 'Amavida Coffee', icon: 'coffee', wall: 0xd8bf98, trim: 0xf7f2e6, awn: 0xe8772c, awn2: 0xe8772c, roof: 0x8a8378 },
-  taco: { name: 'FINNS', icon: 'taco', wall: 0x9c3228, trim: 0x34b0ac, awn: 0x34b0ac, awn2: 0xf6e8c0, roof: 0xb89a62 },
-  shrimp: { name: "Hunt's Oyster Bar", icon: 'shrimp', wall: 0xf7c81e, trim: 0xf7f4ea, awn: 0x1d2f5c, roof: 0x1d2f5c },
+  coffee: { name: 'Mocha Vida Coffee', icon: 'coffee', wall: 0xd8bf98, trim: 0xf7f2e6, awn: 0xe8772c, awn2: 0xe8772c, roof: 0x8a8378 },
+  taco: { name: 'GILLS', icon: 'taco', wall: 0x9c3228, trim: 0x34b0ac, awn: 0x34b0ac, awn2: 0xf6e8c0, roof: 0xb89a62 },
+  shrimp: { name: "Hunch's Oyster Bar", icon: 'shrimp', wall: 0xf7c81e, trim: 0xf7f4ea, awn: 0x1d2f5c, roof: 0x1d2f5c },
   smoke: { name: 'Cowpen Smokehouse', icon: 'bbq', wall: 0x6a4a34, trim: 0xf6c62c, awn: 0x2a2a30, awn2: 0xf6c62c, roof: 0x4a4a52, brick: 1 },
-  snow: { name: 'Drews Ice Cream', icon: 'cone', wall: 0xcfc3ac, trim: 0xf7f7f2, awn: 0x1f78d8, roof: 0x7d8790 },
+  snow: { name: 'Blues Ice Cream', icon: 'cone', wall: 0xcfc3ac, trim: 0xf7f7f2, awn: 0x1f78d8, roof: 0x7d8790 },
   sushi: { name: 'Sinkhole Sushi', icon: 'sushi', wall: 0x2a2a30, trim: 0xd9372e, awn: 0xd9372e, awn2: 0x2a2a30, roof: 0x5a5a62 },
   diner: { name: 'Scrub Jay Diner', icon: 'coffee', wall: 0xe6e8ee, trim: 0x49b8d8, awn: 0xd9372e, roof: 0x8a8a92 },
-  boil: { name: "Uncle Ernie's", icon: 'shrimp', wall: 0xf0d35c, trim: 0xd4d8da, awn: 0xd4d8da, awn2: 0xf0d35c, roof: 0x8f979e },
+  boil: { name: "Uncle Bernie's", icon: 'shrimp', wall: 0xf0d35c, trim: 0xd4d8da, awn: 0xd4d8da, awn2: 0xf0d35c, roof: 0x8f979e },
   wings: { name: 'Black Bayou Wings', icon: 'chicken', wall: 0x2a2a30, trim: 0xf08a2c, awn: 0xf08a2c, awn2: 0x2a2a30, roof: 0x4a4a52 },
   beachsushi: { name: 'Sea Oats Sushi', icon: 'sushi', wall: 0xf2ead2, trim: 0x2a94a4, awn: 0x2a94a4, roof: 0x7a7a82 },
   beachtaco: { name: 'Canal Street Tacos', icon: 'taco', wall: 0xf6c62c, trim: 0x2a94a4, awn: 0xe0609a, awn2: 0xf5f1e6, roof: 0x6a6a72 },

@@ -101,13 +101,13 @@ const SIGHTS=[
    for(const [z0,h] of[[-23,11.5],[-17.6,12.6]]){m.cyl(X(18.6),h/2+1.4,z0,.11,.19,h,'#c79a5e',7);m.cyl(X(18.6),2.9,z0+2.3,.09,.09,4.6,'#c79a5e',5,{rx:Math.PI/2});m.cyl(X(18.6),h*.8,z0+1.5,.08,.08,3.9,'#c79a5e',5,{rx:1.0});const y1=3.1,y2=h*.71,y3=h*.92;const q=new THREE.BufferGeometry(),v=[[y1,.2],[y1,4.4],[y2,.2],[y2,.2],[y1,4.4],[y3,3.1]].flatMap(p=>[0,p[0],p[1]+z0]),w=[];for(let i=0;i<v.length;i+=9)w.push(...v.slice(i,i+9),v[i+6],v[i+7],v[i+8],v[i+3],v[i+4],v[i+5],v[i],v[i+1],v[i+2]);q.setAttribute('position',new THREE.Float32BufferAttribute(w.map((n,i)=>i%3?n:X(18.6)+(((i/9)|0)%2?.02:-.02)),3));q.computeVertexNormals();m.add(q,'#f7ecd2')}
    for(const s of[-1,1]){m.cyl(X(18.6)+s*.8,6.4,-23,.025,.025,10,'#4a3a2a',4,{rz:s*.15});m.cyl(X(18.6)+s*.8,6.9,-17.6,.025,.025,11,'#4a3a2a',4,{rz:s*.14})}m.box(X(18.6),14.2,-17.1,.04,.6,1,'#e8382b');
    board(g,X(24),2.9,-13,5.6,1.8,-.55,'#1f4a3a','#ffe9b8',['Governor Stone','1877']);m.cyl(X(24),1.5,-13.1,.1,.1,2,'#5b3a22',5);for(let k=0;k<2;k++)m.palm(X(27+k*4),1,-9-k*20,5.4,rng(k+2))}},
- {trip:0,at:6,side:-1,name:"Uncle Ernie's",f(m,g,X){/* an old house with verandas over the water */
+ {trip:0,at:6,side:-1,name:"Uncle Bernie's",f(m,g,X){/* an old house with verandas over the water */
    m.box(X(32),.3,-20,20,1.4,40,'#8fae5e');const c=X(26),yl='#f3dd86',tr='#dfe3dc',rf='#7f8b90';m.box(c,3.6,-21,8,5,13,yl);m.box(c,8,-21,8,4,13,yl);for(let i=0;i<8;i++)m.box(c,1.7+i*1.08,-21,8.06,.07,13.06,'#d8bf66');m.box(c,6.05,-21,8.3,.3,13.3,tr);m.box(c,10,-21,8.5,.35,13.5,tr);
    /* gray metal roof with two gables toward the water */
    for(const z0 of[-17.6,-24.4]){for(let i=0;i<9;i++)m.box(c,10.2+i*.31,z0,8.1,.32,6.6-i*.78,yl);m.box(c,11.95,z0-1.8,9.8,.25,4.6,rf,{rx:-.62});m.box(c,11.95,z0+1.8,9.8,.25,4.6,rf,{rx:.62})}
    for(const [q,y] of[[-2.4,3.4],[0,3.4],[2.4,3.4],[-2.4,8],[2.4,8]]){m.box(c+q,y,-14.42,1.5,2,.1,tr);m.box(c+q,y,-14.36,1.2,1.7,.1,'#3c6d85')}m.box(X(24),1.1,-21,13,.3,17,'#a5804f');m.box(X(24.4),5.5,-21,12.6,.25,17,rf,{rz:(X(1)<X(2)?1:-1)*.05});for(let i=0;i<6;i++){m.cyl(X(18.4),3.2,-13.2-i*3.1,.1,.1,4.4,'#fff',5);m.cyl(X(18.4),-.1,-13.2-i*3.1,.18,.2,2.4,'#6b5138',6)}m.box(X(18.4),2,-21,.1,.1,15.6,'#fff');m.box(X(18.4),1.6,-21,.06,.7,15.6,'#e6eef0');
    for(let i=0;i<4;i++){m.box(X(21.9),3.4,-16.4-i*3,.1,1.9,1.3,'#3c6d85');m.box(X(22.9),8.1,-18-i*2,.1,1.5,1,'#3c6d85')}for(let i=0;i<4;i++){m.cyl(X(20),1.9,-15-i*3.8,.55,.55,.1,'#2c8fb0',9);person(m,X(20.9),1.25,-15-i*3.8,{vest:COLS[1+i],skin:['#e0a070','#8a5a3c','#f0b490','#d99a6c'][i],hair:'#5a3418'})}
-   const b=new Mod();for(let i=0;i<13;i++)b.ball(X(18.3),5.1-Math.sin(i/2*Math.PI)*.12,-13.4-i*1.27,.13,'#ffe08a',{d:0});g.add(b.mesh(true));board(g,X(25.6),6.05,-14.2,7,1.5,0,'#6f7b78','#ffffff',["Uncle Ernie's"]);m.palm(X(30),1,-6,6,rng(3));m.palm(X(27),1,-36,5.4,rng(4))}},
+   const b=new Mod();for(let i=0;i<13;i++)b.ball(X(18.3),5.1-Math.sin(i/2*Math.PI)*.12,-13.4-i*1.27,.13,'#ffe08a',{d:0});g.add(b.mesh(true));board(g,X(25.6),6.05,-14.2,7,1.5,0,'#6f7b78','#ffffff',["Uncle Bernie's"]);m.palm(X(30),1,-6,6,rng(3));m.palm(X(27),1,-36,5.4,rng(4))}},
  {trip:0,at:7,side:1,name:'Oaks by the Bay Park',f(m,g,X){/* the Old Sentry live oak, the Lion Fountain and the boardwalk over the water */
    m.box(X(32),.3,-20,22,1.4,40,'#7fa552');m.box(X(19.6),.05,-29,4,.8,18,'#f6e8c6');oak(m,X(28.5),-22,9.5,9,rng(6));
    m.box(X(17.2),1,-9,7,.18,1.8,'#a5804f');m.box(X(14.6),1,-13,1.8,.18,9.6,'#a5804f');for(let i=0;i<5;i++)for(const q of[-1,1]){m.cyl(X(14.6)+q*.85,1,-8.8-i*2.1,.07,.09,2.6,'#6b5138',5)}for(const q of[-1,1])m.box(X(14.6)+q*.85,2.1,-13,.08,.1,9.6,'#7d5e38');
@@ -126,11 +126,11 @@ const SIGHTS=[
    const R=rng(77);for(const s of[-1,1]){for(let i=0;i<64;i++){const h=R();m.ball(s*(11.6+R()*4.6),-.1+h*.9,-R()*40,.7+R()*.75,['#8d8f90','#a5a6a2','#74787a','#b9b7ae'][i%4],{d:0,sy:.75,ry:R()*6})}m.box(s*24,-.05,-20,16,.7,40,'#fbf3df');for(let k=0;k<14;k++)m.cone(s*(20+R()*9),1.1,-R()*40,.12,1.5,k%2?'#a8b45a':'#cdb967',4,{rz:(R()-.5)*.5})}
    /* the old gun mount on its round concrete pad, and a lookout */m.cyl(-23,.7,-26,3.4,3.6,.9,'#c9c5ba',14);m.cyl(-23,1.6,-26,1,1.2,1,'#7d8a7c',9);m.cyl(-22,2.5,-26,.18,.24,5.4,'#6f7c6e',7,{rz:-1.35});
    m.cyl(14.2,2.6,-34,.1,.12,4,'#5d4a36',5);m.box(14.2,4.6,-34,1.1,1.1,.12,'#18a852');}},
- {at:20,side:-1,name:'Panama City Beach across the water',f(m,g,X){/* condo towers and the big wheel at Pier Park */
+ {at:20,side:-1,name:'Panama City Beach across the water',f(m,g,X){/* condo towers and the big wheel by the City Pier */
    const R=rng(12);for(let i=0;i<11;i++){const h=12+R()*17,w=6+R()*4,zz=22-i*9.5,xx=58+R()*10,c=['#f7efe0','#f3d3b5','#cfe4e4','#f6e3a8','#e9c4b8'][i%5];m.box(X(xx),h/2,zz,7,h,w,c);for(let f=1;f<h/2.6;f++)m.box(X(xx-3.55),f*2.5,zz,.12,1,w*.86,'#5b8ea6');m.box(X(xx),h+.4,zz,5,.8,w*.6,'#fff')}m.box(X(60),.1,-20,20,.6,110,'#fff4dc');
    const a=X(46),zz=-46;m.add(new THREE.TorusGeometry(8.6,.22,5,30),'#fff',Mod.m(a,10.4,zz,{ry:.5}));for(let i=0;i<9;i++)m.cyl(a,10.4,zz,.06,.06,17.2,'#dfe8ec',4,{ry:.5,rz:i/9*Math.PI});for(let i=0;i<18;i++){const q=i/18*TAU;m.ball(a+Math.cos(q)*8.6*Math.cos(.5),10.4+Math.sin(q)*8.6,zz-Math.cos(q)*8.6*Math.sin(.5),.7,COLS[1+i%4],{d:1})}for(const q of[-1,1])m.cyl(a+q*2.6,5,zz,.25,.3,11.4,'#cfd8dc',5,{rz:q*.48});m.box(X(47),0,-46,9,.7,9,'#fff4dc')}},
  /* the trip out of Massalina Bayou, downtown */
- {trip:1,at:3,side:1,name:"Bayou Joe's",f(m,g,X){/* turquoise boards and a tin roof, up on pilings over the bayou */
+ {trip:1,at:3,side:1,name:"Bayou Moe's",f(m,g,X){/* turquoise boards and a tin roof, up on pilings over the bayou */
    const T='#17a7b5',d=X(1)<X(2)?1:-1;m.box(X(35),.3,-20,16,1.4,40,'#6f9148');oak(m,X(33),-33,9,7,rng(21));oak(m,X(35),-7,8,6.5,rng(22));
    for(let a=0;a<4;a++)for(let b=0;b<6;b++)m.cyl(X(17+a*3.6),.6,-11-b*3.4,.2,.24,3.4,'#5d4a36',6);m.box(X(22.4),2.2,-19.5,13,.25,19,'#a5804f');
    m.box(X(24.4),4.6,-20,7,4.6,15,T);for(let i=0;i<12;i++)m.box(X(20.86),4.6,-13.2-i*1.24,.06,4.6,.08,'#0f8a98');m.box(X(26.2),7.5,-20,5.6,.22,16.4,'#c3cacc',{rz:d*-.3});m.box(X(21.7),7.5,-20,5.4,.22,16.4,'#aeb7ba',{rz:d*.3});for(let i=0;i<9;i++)m.box(X(21.7),7.63,-12.6-i*1.85,5.4,.06,.1,'#8f999c',{rz:d*.3});
@@ -139,7 +139,7 @@ const SIGHTS=[
    m.box(X(16.1),4.1,-10.2,.18,3.4,.9,'#ff7fae');/* the pink surfboard out front */
    for(const q of[-9.4,-28]){m.cyl(X(17.4),3.2,q,.03,.04,1.3,'#4a4a4a',4);m.ball(X(17.4),4,q,.3,'#8fa3b0',{sz:1.5});m.cyl(X(17.4),4.6,q+.35,.05,.06,1,'#8fa3b0',5)}
    for(let k=0;k<2;k++){hull(m,X(14.6),-16-k*8,4.6,1.7,.8,['#fff','#f0b83a'][k],0);m.box(X(14.6),1.15,-15-k*8,.7,.7,.6,'#dfe6ea')}
-   const b=new Mod();for(let i=0;i<16;i++)b.ball(X(16.2),5.55-Math.sin(i/3*Math.PI)**2*.22,-10.6-i*1.18,.13,'#ffe08a',{d:0});g.add(b.mesh(true));board(g,X(20.4),6.5,-11.2,6.6,2.2,-.35,'#fff6e2','#c23a78',["Bayou Joe's"]);m.palm(X(29),1,-3,5.6,rng(5))}},
+   const b=new Mod();for(let i=0;i<16;i++)b.ball(X(16.2),5.55-Math.sin(i/3*Math.PI)**2*.22,-10.6-i*1.18,.13,'#ffe08a',{d:0});g.add(b.mesh(true));board(g,X(20.4),6.5,-11.2,6.6,2.2,-.35,'#fff6e2','#c23a78',["Bayou Moe's"]);m.palm(X(29),1,-3,5.6,rng(5))}},
  {trip:1,at:6,side:0,name:'Tarpon Dock Bridge',f(m,g){/* the little 1951 drawbridge at the mouth of the bayou. It opens for you */
    for(const s of[-1,1]){m.box(s*31,3.3,-20,42,.8,8,'#cfccc0');for(const q of[-3.9,3.9]){m.box(s*31,4.05,-20+q,42,.7,.25,'#e6e2d4');for(let i=0;i<12;i++)m.box(s*(11+i*3.4),4.55,-20+q,.3,.5,.36,'#e6e2d4')}for(let i=0;i<4;i++)m.box(s*(15+i*8),1.2,-20,1.4,4,6.6,'#b9b5a8');
     m.box(s*11.6,1.6,-20,3.4,4,8.8,'#a8a498');for(let i=0;i<4;i++)m.cyl(s*9.7,.8,-15.4-i*3.1,.2,.24,3.6,'#5d4a36',6);m.box(s*9.55,1.5,-20,.22,.4,10,'#7a6248');
@@ -263,7 +263,7 @@ $('go').onclick=start;
 const scr=(a,y,b)=>S.to2(V3.set(a,y,b));
 function chomp(){inv=1.6;v*=.35;time=Math.max(1,time-4);beat=0;shake(16);buzz(90);Snd.thud();splash(x,-z+1,24,5);word(S.G.W/2,S.G.H*.42,'Chomp! -4 sec','#ff8a6a',38);shark=null;sharkAt=z+rand(380,520);Mus.speed(tempo());fin.visible=false}
 const tempo=()=>z>ZLEN*6?1.12:z>ZLEN*3?1.06:1;
-function hit(e){inv=1.6;v*=.25;beat=0;streak=0;spin=pick([-1,1]);shake(12);buzz(60);Snd.thud();Snd.splash(1.4);splash(x,-z-1,16,4.5);const p=scr(x,1.5,-z);word(p.x,p.y-40,{pile:'Bonk!',crab:'Crab trap!',oyster:'Oyster bar!',float:'Sorry, sir!',pontoon:'Party foul!',jet:'Jet ski!',log:'Clunk!',gator:'Easy, gator!',sail:'Ahoy!'}[e.k],'#ff8a6a',32);x=clamp(x+(x>e.x?1:-1)*.9,-HALF,HALF);if(e.k==='crab'||e.k==='float')e.vx=(e.x>x?1:-1)*4}
+function hit(e){inv=1.6;v*=.25;beat=0;streak=0;spin=pick([-1,1]);shake(12);buzz(60);Snd.thud();Snd.splash(1.4);splash(x,-z-1,16,4.5);const p=scr(x,1.5,-z);word(p.x,p.y-40,{pile:'Bonk!',crab:'Crab trap!',oyster:'Oyster bed!',float:'Sorry, sir!',pontoon:'Party foul!',jet:'Jet ski!',log:'Clunk!',gator:'Easy, gator!',sail:'Ahoy!'}[e.k],'#ff8a6a',32);x=clamp(x+(x>e.x?1:-1)*.9,-HALF,HALF);if(e.k==='crab'||e.k==='float')e.vx=(e.x>x?1:-1)*4}
 let seen=-1,wasWet=false;const W2=t=>Math.min(28,Math.max(15,S.G.W*1.55/t.length));
 const ZN=['The marina','St. Andrews Bay','Shell Island','Massalina Bayou'];let bell=0;
 function step(dt){charge=Math.min(1,charge+dt/.4);strokeT=Math.min(1,strokeT+dt/.36);inv-=dt;spin*=Math.exp(-3*dt);

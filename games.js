@@ -13,7 +13,7 @@ const GAMES = [
  },
  {
   "title": "Pub Kick",
-  "place": "St. Andy's Sports Pub",
+  "place": "St. Randy's Sports Pub",
   "blurb": "Swipe to bend free kicks past the wall and a very determined pelican.",
   "group": "standrews",
   "order": 2,
@@ -24,7 +24,7 @@ const GAMES = [
  },
  {
   "title": "Latte Art",
-  "place": "Amavida coffee",
+  "place": "Mocha Vida Coffee",
   "blurb": "Pour the foam, pull it through, and match what the customer ordered.",
   "group": "standrews",
   "order": 3,
@@ -35,7 +35,7 @@ const GAMES = [
  },
  {
   "title": "Scoop Tower",
-  "place": "Drews Ice Cream",
+  "place": "Blues Ice Cream",
   "blurb": "Catch falling scoops, balance the wobble and watch out for gulls.",
   "group": "standrews",
   "order": 4,
