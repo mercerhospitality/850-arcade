@@ -32,4 +32,4 @@ When a player comes back to the home page with a new best score, the page asks f
 
 To keep a game off the home page while it gets more work, add `"hidden": true` to its `game.json` and run `python3 build.py`. It still opens by direct link.
 
-The home page map was drawn by hand from an OpenStreetMap view (© OpenStreetMap contributors, https://www.openstreetmap.org/copyright).
+The home page map and the maps in Latte Art and Bay Paddle were drawn by hand from an OpenStreetMap view (© OpenStreetMap contributors, https://www.openstreetmap.org/copyright).
