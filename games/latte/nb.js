@@ -89,7 +89,10 @@ function gameOver(title,text,score){Mus.stop();const old=best(0),b=best(score),r
 function run(frame,refit){let l=0,n=0,sum=0,was=0,done=false;
  /* too slow: soften the picture a step. If a step doesn't help, the picture isn't the problem, so put it back */
  const watch=ms=>{if(done||ms>200||!refit)return;sum+=ms;if(++n<90)return;const a=sum/n;n=sum=0;if(was&&a>was*.9){QK/=.72;done=true;refit()}else if(a>24&&QK>.55){was=a;QK*=.72;refit()}else was=0};
- const T=window.T=window.T||{};T.frame=frame;T.watch=watch;requestAnimationFrame(function f(t){const ms=t-l,dt=Math.min(.05,ms/1000||0);l=t;if(!T.hold&&!paused){frame(dt);if($('ov').hidden&&!document.hidden)watch(ms)}requestAnimationFrame(f)})}
+ const T=window.T=window.T||{};T.frame=frame;T.watch=watch;
+ /* resizing empties the picture, so it is always repainted before the screen shows it: a turned tablet keeps its picture, also while paused */
+ new ResizeObserver(()=>{if(l&&!T.hold)frame(0)}).observe($('c'));
+ requestAnimationFrame(function f(t){const ms=t-l,dt=Math.min(.05,ms/1000||0);l=t;if(!T.hold&&!paused){if($('ov').hidden&&!document.hidden)watch(ms);frame(dt)}requestAnimationFrame(f)})}
 
 /* ---------- customers ---------- */
 function face(x,w,mood,t){/* 100 x 100 box, feet at the bottom edge */x.save();x.lineCap=x.lineJoin='round';const blink=(t%3.4)<.12;
